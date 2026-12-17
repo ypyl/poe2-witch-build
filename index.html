@@ -36,6 +36,13 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
 .lv.on strong{color:#ffe7a3}
 .lv.on em{color:#c7b07a}
 .lv.wide{grid-column:1 / -1}
+.all-link{display:flex;flex-direction:column;gap:1px;margin-top:6px;padding:7px 10px;border-radius:8px;
+  border:1px dashed var(--line2);background:#0c1424;text-decoration:none;font-family:inherit}
+.all-link span{font-size:12.5px;font-weight:600;color:var(--accent)}
+.all-link em{font-style:normal;font-size:10.5px;color:var(--fg3)}
+.all-link:hover{background:#13203a;border-color:#55709c}
+.all-link.on{border-style:solid;border-color:#6ea8ff;background:#13233f}
+.all-link.on span{color:#cfe3ff}
 #intro{margin-top:9px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;line-height:1.4;color:#c3d0e2;
   flex:0 1 auto;min-height:60px;overflow:auto}
 #intro p{margin:0 0 6px}
@@ -124,6 +131,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
     <button class="lv" data-lv="3"><b>3</b><span><strong>Вознесение</strong><em>Лич · Act 2</em></span></button>
     <button class="lv" data-lv="4"><b>4</b><span><strong>Мастер</strong><em>ур. 44–83 · +40</em></span></button>
   </div>
+  <a href="#all" id="allLink" class="all-link"><span>Посмотреть всё дерево целиком</span><em>отдельный режим · 4915 узлов</em></a>
   <div id="intro"></div>
   <div class="searchrow">
     <input id="q" type="search" placeholder="Поиск по узлам этапа…" autocomplete="off" spellcheck="false">
@@ -194,12 +202,13 @@ for (const n of N) {
 
 function inLevel(n, lv) {
   if (lv === 3) return n.asc;
+  if (lv === 5) return !n.asc;
   if (n.asc || n.v == null) return false;
   if (lv === 4) return true;
   if (lv === 2) return n.v <= 2;
   return n.v === 1;
 }
-for (let lv = 1; lv <= 4; lv++) for (const n of N) n['_l' + lv] = inLevel(n, lv);
+for (let lv = 1; lv <= 5; lv++) for (const n of N) n['_l' + lv] = inLevel(n, lv);
 
 // ---------- состояние ----------
 const cv = document.getElementById('cv');
@@ -218,8 +227,8 @@ const introEl = $('intro'), btnLang = $('btnLang');
 function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
 function primaryName(n){ return lang === 'ru' ? (n.ru || n.en) : (n.en || n.ru); }
 function secondName(n){ const p = primaryName(n); const o = lang === 'ru' ? n.en : n.ru; return (o && o !== p) ? o : ''; }
-function isDone(n){ return n.st != null && n.st < level; }
-function isPlanNow(n){ return n.st != null && n.st === level; }
+function isDone(n){ return level !== 5 && n.st != null && n.st < level; }
+function isPlanNow(n){ return n.st != null && (level === 5 || n.st === level); }
 function lichPlan(n){ return level === 3 && !!n.p; }
 function hasMarker(n){ return isDone(n) || isPlanNow(n) || lichPlan(n); }
 
@@ -266,6 +275,10 @@ function introHTML(lv){
     <p><b>Твой выбор — Лич.</b> Зелёные цифры на карте: 1 «Мистическое усиление» → 2 «Бездушная форма» → 3 «Вечная жизнь». Остальные 5 очков ветки доберёшь по ходу Act 2–3.</p>
     <p class="dim">В данных игры есть ещё «Лич Бездны», но отдельной ветки в экспорте у него нет.</p>
     <p>Приблизь колесом, чтобы прочитать остальные узлы (всего 60 узлов трёх веток).</p>`;
+  if (lv === 5) return `
+    <p><b>Всё дерево целиком.</b> Вся основная сеть (${N.filter(n => !n.asc).length} узлов) и весь маршрут плана: <span class="y">жёлтые цифры</span> — шаги 1–81 от «Новичка» до «Мастера».</p>
+    <p>Этот режим — для просмотра и поиска: колесо — зум, перетаскивание — сдвиг, клик — карточка узла, поиск — по всему дереву.</p>
+    <p class="dim">Ветки вознесений Ведьмы сюда не входят — они на этапе «Вознесение». Чтобы вернуться к этапам прокачки, нажми «Новичок» или другой этап выше.</p>`;
   return `
     <p><b>Мастер: оставшиеся 40 очков</b> (шаги 42–81, ориентировочно до ~83 уровня). <span class="g">Зелёные галочки</span> — пройденные этапы, <span class="y">жёлтые цифры</span> — что брать дальше. На карте только нужные ветки.</p>
     <ul>
@@ -293,7 +306,7 @@ function updateLegend(){
   document.querySelectorAll('#legend span[data-k]').forEach(el => {
     const k = el.dataset.k;
     let show;
-    if (k === 'done') show = level !== 3;
+    if (k === 'done') show = anyDone;
     else if (k === 'plan') show = anyPlan;
     else if (k === 'lich') show = anyLich;
     else show = present.has(k);
@@ -312,10 +325,12 @@ window.addEventListener('resize', resize);
 
 // ---------- подписи ----------
 function labelAllowed(n, s, lv){
-  if (n.t === 'cs' || n.t === 'as') return true;
+  if (n.t === 'cs') return !(lv === 5 && s < 0.075);
+  if (n.t === 'as') return true;
   const notable = n.t === 'n' || n.t === 'k' || n.t === 'an' || n.t === 'o';
   const marker = hasMarker(n);
   if (lv === 3) return (notable && (s >= 0.08 || marker)) || (n.t === 'm' && s >= 0.35);
+  if (lv === 5) return (notable && (s >= 0.07 || marker)) || (n.t === 'm' && s >= 0.35);
   return notable || (n.t === 'm' && s >= 0.22);
 }
 
@@ -495,6 +510,21 @@ function render(){
     if (!hovered._lab) drawLabel(hovered, '#ffffff');
   }
 
+  // --- обзор всего дерева: короткие подписи стартов классов вокруг центра ---
+  if (level === 5 && s < 0.075) {
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.font = '600 11px "Segoe UI", Roboto, sans-serif';
+    for (const n of N) {
+      if (n.t !== 'cs' || n._x == null) continue;
+      const ang = Math.atan2(n.y - cam.y, n.x - cam.x);
+      const lx = n._x + Math.cos(ang) * 48, ly = n._y + Math.sin(ang) * 34;
+      const text = primaryName(n).split(' / ')[0];
+      ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(8,11,17,.92)';
+      ctx.strokeText(text, lx, ly - 6);
+      ctx.fillStyle = '#ffe7a3';
+      ctx.fillText(text, lx, ly - 6);
+    }
+  }
 }
 
 function drawLabel(n, color, font){
@@ -522,6 +552,7 @@ function fitLevel(){
   const availW = Math.max(200, W - a.l - a.r), availH = Math.max(200, H - a.t - a.b);
   let m = Math.max(160, Math.min(450, (maxx - minx + maxy - miny) * 0.03));
   if (level === 3) m = 950;
+  if (level === 5) m = 700;
   const bw = maxx - minx + m * 2, bh = maxy - miny + m * 2;
   const s = clamp(Math.min(availW / bw, availH / bh), 0.012, 4);
   const vc = viewCenter();
@@ -587,6 +618,7 @@ function statsHTML(n){
 }
 function planLine(n){
   if (n.st != null) {
+    if (level === 5) return `<div class="plan-line">Шаг ${n.step} плана · этап «${STAGE_NAME[n.st]}»</div>`;
     if (n.st === level) return `<div class="plan-line">Шаг ${n.step} плана · этап «${STAGE_NAME[n.st]}» — брать на этом этапе</div>`;
     if (n.st < level) return `<div class="plan-line ok">Пройдено раньше · шаг ${n.step} плана · этап «${STAGE_NAME[n.st]}»</div>`;
     return `<div class="plan-line dim2">Шаг ${n.step} плана · этап «${STAGE_NAME[n.st]}»</div>`;
@@ -632,10 +664,12 @@ function updateInfo(){
 }
 
 // ---------- этапы ----------
-function setLevel(lv){
+const allLink = $('allLink');
+function setLevel(lv, noHash){
   level = lv;
   for (const n of N) n._v = n['_l' + lv];
   document.querySelectorAll('.lv').forEach(b => b.classList.toggle('on', +b.dataset.lv === lv));
+  allLink.classList.toggle('on', lv === 5);
   introEl.innerHTML = introHTML(lv);
   selected = null; hovered = null; hideTip();
   updateInfo();
@@ -643,7 +677,17 @@ function setLevel(lv){
   matchPos = -1;
   fitLevel();
   if (qEl.value.trim()) runSearch();
+  if (!noHash) {
+    const h = lv === 5 ? '#all' : '#' + lv;
+    if (location.hash !== h) history.replaceState(null, '', h);
+  }
 }
+allLink.addEventListener('click', e => { e.preventDefault(); setLevel(5); });
+window.addEventListener('hashchange', () => {
+  const h = location.hash.replace(/^#/, '');
+  const lv = h === 'all' ? 5 : (+h >= 1 && +h <= 4 ? +h : 1);
+  if (lv !== level) setLevel(lv, true);
+});
 
 // ---------- события мыши ----------
 let drag = null;
@@ -708,7 +752,7 @@ function runSearch(){
       if (sn) sub.push(sn);
       if (n.step) sub.push('шаг ' + n.step);
       if (isDone(n)) sub.push('пройдено');
-      else if (n.st != null && n.st > level) sub.push('этап «' + STAGE_NAME[n.st] + '»');
+      else if (n.st != null && (n.st > level || level === 5)) sub.push('этап «' + STAGE_NAME[n.st] + '»');
       return `<div class="res" data-i="${i}"><div class="rn">${esc(primaryName(n))}</div><div class="rt">${esc(sub.join(' · '))}</div></div>`;
     }).join('');
     resultsEl.classList.remove('hidden');
@@ -765,7 +809,11 @@ window.addEventListener('keydown', e => {
 
 // ---------- старт ----------
 resize();
-setLevel(1);
+(function(){
+  const h = location.hash.replace(/^#/, '');
+  const lv = h === 'all' ? 5 : (+h >= 1 && +h <= 4 ? +h : 1);
+  setLevel(lv, true);
+})();
 })();
 </script>
 </body>
