@@ -1,14 +1,21 @@
-"""Собирает автономный HTML-просмотрщик всего дерева пассивок PoE2.
+"""Собирает автономный HTML-просмотрщик дерева пассивок PoE2 для Ведьмы.
 
 Координаты, граф и описания берутся из официального экспорта
 grindinggear/poe2-skilltree-export (data.json), русские названия —
 из локальной базы poe2.sqlite (лежит в основном проекте poe2).
 
+В данные попадают:
+  * всё основное дерево (оно общее для всех классов);
+  * только три ветки вознесений Ведьмы: Инферналист, Маг крови, Лич.
+У каждого основного узла считается расстояние d (в шагах) от старта Ведьмы —
+по нему строятся уровни «Новичок» и «Продвинутый».
+
     python tools/tree_viewer.py
-    python tools/tree_viewer.py --tree data/tree.json --db ../data/poe2.sqlite --out passive-tree.html
+    python tools/tree_viewer.py --tree data/tree.json --db ../data/poe2.sqlite --out index.html
 """
 
 import argparse
+import collections
 import json
 import re
 import sqlite3
@@ -19,6 +26,17 @@ HERE = ROOT / "tools"
 TEMPLATE = HERE / "tree_viewer.template.html"
 TREE_CANDIDATES = [ROOT / "data" / "tree.json", ROOT.parent / ".tmp" / "tree.json"]
 DB_CANDIDATES = [ROOT / "data" / "poe2.sqlite", ROOT.parent / "data" / "poe2.sqlite"]
+
+WITCH_START = "54447"
+NOVICE_DEPTH = 5
+ADVANCED_DEPTH = 8
+WITCH_ASC = ("Witch1", "Witch2", "Witch3")
+# план прокачки Лича из character.md: Мистическое усиление -> Бездушная форма -> Вечная жизнь
+LICH_PLAN = {"58932": 1, "33570": 2, "28431": 3}
+
+TAG_RE = re.compile(r"<[^>]+>")
+LINK_RE = re.compile(r"\[([^\]|]+)\|([^\]]+)\]")
+BRACKET_RE = re.compile(r"\[([^\]]+)\]")
 
 
 def pick_path(value, candidates):
@@ -32,11 +50,6 @@ def pick_path(value, candidates):
         + ", ".join(str(c) for c in candidates)
         + "\nукажите путь через --tree / --db"
     )
-
-
-TAG_RE = re.compile(r"<[^>]+>")
-LINK_RE = re.compile(r"\[([^\]|]+)\|([^\]]+)\]")
-BRACKET_RE = re.compile(r"\[([^\]]+)\]")
 
 
 def clean_stat(text):
@@ -103,10 +116,10 @@ def node_type(n):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Сборка passive-tree.html")
+    ap = argparse.ArgumentParser(description="Сборка index.html")
     ap.add_argument("--tree", help="data.json из grindinggear/poe2-skilltree-export")
     ap.add_argument("--db", help="локальная база poe2.sqlite (для русских названий)")
-    ap.add_argument("--out", default=str(ROOT / "passive-tree.html"))
+    ap.add_argument("--out", default=str(ROOT / "index.html"))
     args = ap.parse_args()
 
     tree_path = pick_path(args.tree, TREE_CANDIDATES)
@@ -137,11 +150,13 @@ def main():
         class_en[i] = cl["name"]
 
     asc_ru = {}
+    asc_en = {}
     for cl in classes:
         for a in cl.get("ascendancies", []):
             aid = a.get("id")
             if aid:
                 asc_ru[aid] = ru_asc.get(aid, a.get("name") or aid)
+                asc_en[aid] = a.get("name") or aid
     for aid, name in ru_asc.items():
         asc_ru.setdefault(aid, name)
 
@@ -155,9 +170,35 @@ def main():
             start_classes[k] = " / ".join(dict.fromkeys(names))
             start_classes_en[k] = " / ".join(dict.fromkeys(names_en))
 
-    # оставляем только названные узлы (пустые заглушки будущих вознесений пропускаем)
-    ids = [k for k, n in tnodes.items() if k != "root" and n.get("name")]
+    # какие узлы попадают в просмотрщик:
+    # всё основное дерево + только ветки вознесений Ведьмы
+    ids = []
+    for k, n in tnodes.items():
+        if k == "root" or not n.get("name"):
+            continue
+        aid = n.get("ascendancyId")
+        if aid and aid not in WITCH_ASC:
+            continue
+        ids.append(k)
     idx = {k: i for i, k in enumerate(ids)}
+
+    # расстояние в шагах от старта Ведьмы по основному дереву
+    main = [k for k in ids if not tnodes[k].get("ascendancyId")]
+    idset = set(ids)
+    adj = collections.defaultdict(set)
+    for k in main:
+        for o in tnodes[k].get("out", []) or []:
+            if o in idset and not tnodes[o].get("ascendancyId"):
+                adj[k].add(o)
+                adj[o].add(k)
+    depth = {WITCH_START: 0}
+    queue = collections.deque([WITCH_START])
+    while queue:
+        cur = queue.popleft()
+        for nb in adj[cur]:
+            if nb not in depth:
+                depth[nb] = depth[cur] + 1
+                queue.append(nb)
 
     nodes = []
     for k in ids:
@@ -185,11 +226,19 @@ def main():
         if asc_id:
             node["a"] = asc_id
             node["an"] = asc_name
+            if t == "as":
+                # старт вознесения: имя = название вознесения ("Лич", а не "Некромант")
+                node["ru"] = asc_name
+                node["en"] = asc_en.get(asc_id, base_name)
         if k in start_classes:
             # стартовые узлы: вместо внутренних имён ("SIX") — названия классов
             node["ru"] = start_classes[k]
             node["en"] = start_classes_en[k]
             node["c"] = start_classes[k]
+        if k in depth:
+            node["d"] = depth[k]
+        if k in LICH_PLAN:
+            node["p"] = LICH_PLAN[k]
         flavour = n.get("flavourText")
         if flavour:
             node["f"] = " ".join(flavour) if isinstance(flavour, list) else str(flavour)
@@ -239,7 +288,9 @@ def main():
     data = {
         "nodes": nodes,
         "edges": edges,
-        "witch": idx.get("54447"),
+        "witch": idx.get(WITCH_START),
+        "d1": NOVICE_DEPTH,
+        "d2": ADVANCED_DEPTH,
     }
 
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
@@ -251,13 +302,17 @@ def main():
     out = template.replace("__TREE_JSON__", payload)
     Path(args.out).write_text(out, encoding="utf-8")
 
-    counts = {}
-    for n in nodes:
-        counts[n["t"]] = counts.get(n["t"], 0) + 1
+    counts = collections.Counter(n["t"] for n in nodes)
     print(
         f"{args.out}: {len(nodes)} узлов, {len(edges)} связей, {len(out) / 1024:.0f} КБ"
     )
     print("типы:", dict(sorted(counts.items())))
+    l1 = [n for n in nodes if "d" in n and n["d"] <= NOVICE_DEPTH]
+    l2 = [n for n in nodes if "d" in n and n["d"] <= ADVANCED_DEPTH]
+    print(
+        f"уровень 1: {len(l1)} узлов, уровень 2: {len(l2)} узлов, "
+        f"вознесения Ведьмы: {counts['as'] + counts['an'] + counts['asm'] + counts['o']}"
+    )
 
 
 if __name__ == "__main__":

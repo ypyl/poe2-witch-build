@@ -2,13 +2,13 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Дерево пассивных умений — Path of Exile 2</title>
+<title>Дерево пассивок Ведьмы — Path of Exile 2</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 :root{
-  --bg:#080b11; --panel:rgba(13,18,28,.92); --line:#243044; --line2:#33435c;
+  --bg:#080b11; --panel:rgba(13,18,28,.93); --line:#243044; --line2:#33435c;
   --fg:#dbe4f2; --fg2:#93a3ba; --fg3:#6a7a92; --gold:#e0b85c;
-  --accent:#6ea8ff; --accent2:#ffd84a;
+  --accent:#6ea8ff; --accent2:#ffd84a; --green:#6ef0a6;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
@@ -17,16 +17,37 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
 #cv.drag{cursor:grabbing}
 .panel{position:fixed;background:var(--panel);border:1px solid var(--line);
   border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
-#top{left:14px;top:14px;width:332px;padding:12px 14px 10px;z-index:5}
+#top{left:14px;top:14px;width:340px;max-height:calc(100vh - 28px);overflow:auto;
+  padding:12px 14px 12px;z-index:5}
 #top h1{margin:0 0 8px;font-size:15px;font-weight:700;letter-spacing:.2px;color:#f0e6cf}
 #top h1 .ver{font-weight:500;font-size:11px;color:var(--fg3);margin-left:6px}
-.searchrow{display:flex;gap:8px;align-items:center}
-#q{flex:1;min-width:0;height:32px;padding:0 10px;border-radius:7px;border:1px solid var(--line2);
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lv{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:8px;border:1px solid var(--line2);
+  background:#0f1727;color:var(--fg2);cursor:pointer;text-align:left;font-family:inherit;min-width:0}
+.lv:hover{background:#16233a;border-color:#465c80}
+.lv b{flex:none;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  font-size:11.5px;background:#1b2940;color:#b9c9e0;border:1px solid #33435c}
+.lv span{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.lv strong{font-size:12.5px;font-weight:600;color:var(--fg);white-space:nowrap}
+.lv em{font-style:normal;font-size:10.5px;color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv.on{border-color:#c9a24e;background:#1f1a0f}
+.lv.on b{background:#c9a24e;color:#1b1405;border-color:#e6c77a;font-weight:700}
+.lv.on strong{color:#ffe7a3}
+.lv.on em{color:#c7b07a}
+#intro{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.45;color:#c3d0e2}
+#intro p{margin:0 0 6px}
+#intro ul{margin:2px 0 6px;padding:0 0 0 16px}
+#intro li{margin:0 0 3px}
+#intro b{color:#eef3fa;font-weight:600}
+#intro .dim{color:var(--fg3);font-size:11.5px}
+#intro .src{color:var(--fg3);font-size:11px;margin:6px 0 0}
+.searchrow{display:flex;gap:8px;align-items:center;margin-top:9px}
+#q{flex:1;min-width:0;height:31px;padding:0 10px;border-radius:7px;border:1px solid var(--line2);
   background:#0b1220;color:var(--fg);font-size:13px;outline:none}
 #q:focus{border-color:var(--accent)}
 #q::-webkit-search-cancel-button{filter:invert(.8)}
-#qcount{font-size:12px;color:var(--fg2);min-width:56px;text-align:right;white-space:nowrap}
-#results{margin-top:6px;max-height:224px;overflow:auto;border:1px solid var(--line);border-radius:7px;background:#0b1220}
+#qcount{font-size:12px;color:var(--fg2);min-width:52px;text-align:right;white-space:nowrap}
+#results{margin-top:6px;max-height:210px;overflow:auto;border:1px solid var(--line);border-radius:7px;background:#0b1220}
 #results.hidden{display:none}
 .res{padding:6px 9px;cursor:pointer;border-bottom:1px solid rgba(51,67,92,.35);line-height:1.25}
 .res:last-child{border-bottom:0}
@@ -34,14 +55,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
 .res .rn{font-size:13px;color:var(--fg)}
 .res .rt{font-size:11px;color:var(--fg3);margin-top:1px}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
-.toggles label{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--fg2);cursor:pointer;user-select:none}
-.toggles input{accent-color:#6ea8ff;margin:0}
 .btn{height:28px;padding:0 10px;border-radius:7px;border:1px solid var(--line2);background:#111a2b;
   color:var(--fg);font-size:12px;cursor:pointer;font-family:inherit}
 .btn:hover{background:#182640;border-color:#465c80}
 .btn:active{background:#1e304f}
 #btnLang{margin-left:auto;font-weight:600;min-width:44px}
-.meta{margin-top:8px;font-size:11px;color:var(--fg3);line-height:1.35}
 #info{right:14px;top:14px;width:344px;max-height:calc(100vh - 28px);overflow:auto;padding:14px 16px 16px;z-index:6;display:none}
 #info.open{display:block}
 #info .close{position:absolute;right:10px;top:8px;width:26px;height:26px;border-radius:6px;border:0;
@@ -54,6 +72,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
 .badge.not{border-color:#8f7536;color:#e9cf8f;background:#1f1a0f}
 .name{font-size:18px;font-weight:700;color:#f3e9d2;line-height:1.25;margin:0 24px 2px 0}
 .name-en{font-size:12px;color:var(--fg3);margin-bottom:10px}
+.name-en.plan{color:var(--green);margin-bottom:8px}
 .slist{margin:0 0 10px;padding:0;list-style:none}
 .slist li{position:relative;padding:4px 0 4px 12px;font-size:13px;line-height:1.4;color:#cfe0f5;border-left:2px solid #3a4c68;margin-bottom:3px}
 .slist li.bul{padding-left:22px;border-left-color:transparent}
@@ -69,11 +88,12 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
 #tip .badge{margin-bottom:6px}
 #legend{left:14px;bottom:14px;padding:8px 12px;display:flex;gap:6px 14px;flex-wrap:wrap;max-width:calc(100vw - 28px);z-index:4;font-size:11.5px;color:var(--fg2);align-items:center}
 #legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#legend span[hidden]{display:none}
 #legend i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid #888;flex:none}
 #legend .lx{color:var(--fg3)}
 @media (max-width:760px){
-  #top{width:calc(100vw - 28px)}
-  #info{left:14px;right:14px;width:auto;top:auto;bottom:14px;max-height:45vh}
+  #top{width:calc(100vw - 28px);max-height:52vh}
+  #info{left:14px;right:14px;width:auto;top:auto;bottom:14px;max-height:40vh}
   #legend{display:none}
 }
 </style>
@@ -82,24 +102,25 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
 <canvas id="cv"></canvas>
 
 <div class="panel" id="top">
-  <h1>Дерево пассивных умений <span class="ver">PoE2 1.0</span></h1>
+  <h1>Дерево пассивок Ведьмы <span class="ver">PoE2 1.0</span></h1>
+  <div class="levels">
+    <button class="lv" data-lv="1"><b>1</b><span><strong>Новичок</strong><em>первые шаги</em></span></button>
+    <button class="lv" data-lv="2"><b>2</b><span><strong>Продвинутый</strong><em>зона Ведьмы</em></span></button>
+    <button class="lv" data-lv="3"><b>3</b><span><strong>Всё дерево</strong><em>общая сеть</em></span></button>
+    <button class="lv" data-lv="4"><b>4</b><span><strong>Вознесение</strong><em>подкласс Ведьмы</em></span></button>
+  </div>
+  <div id="intro"></div>
   <div class="searchrow">
-    <input id="q" type="search" placeholder="Поиск: название или эффект…" autocomplete="off" spellcheck="false">
+    <input id="q" type="search" placeholder="Поиск по узлам уровня…" autocomplete="off" spellcheck="false">
     <span id="qcount"></span>
   </div>
   <div id="results" class="hidden"></div>
-  <div class="row toggles">
-    <label><input type="checkbox" id="showAsc" checked> Вознесения</label>
-    <label><input type="checkbox" id="focusMode"> Только важное</label>
-    <button class="btn" id="btnLang" title="Язык названий">RU</button>
-  </div>
   <div class="row">
-    <button class="btn" id="btnFit" title="Показать всё дерево (F)">Всё дерево</button>
-    <button class="btn" id="btnWitch" title="К старту Ведьмы">К Ведьме</button>
+    <button class="btn" id="btnFit" title="Показать весь уровень (F)">Показать всё</button>
     <button class="btn" id="btnIn" title="Приблизить (+)">+</button>
     <button class="btn" id="btnOut" title="Отдалить (−)">−</button>
+    <button class="btn" id="btnLang" title="Язык названий">RU</button>
   </div>
-  <div class="meta" id="meta"></div>
 </div>
 
 <aside class="panel" id="info">
@@ -110,13 +131,14 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
 <div id="tip"></div>
 
 <div class="panel" id="legend">
-  <span><i style="background:#131a26;border-color:#3d4a61"></i>малое</span>
-  <span><i style="background:#1c2333;border-color:#d9b25f"></i>нотейбл</span>
-  <span><i style="background:#3a2a12;border-color:#f2a24a"></i>кистоун</span>
-  <span><i style="background:#103026;border-color:#5fe0a0"></i>самоцвет</span>
-  <span><i style="background:#251a3a;border-color:#b489f5"></i>мастерство</span>
-  <span><i style="background:#241c3d;border-color:#c39cf5"></i>вознесение</span>
-  <span><i style="background:#3b2f14;border-color:#f2d488"></i>старт класса</span>
+  <span data-k="s"><i style="background:#131a26;border-color:#3d4a61"></i>малое</span>
+  <span data-k="a"><i style="background:#1a2333;border-color:#647896"></i>характеристика</span>
+  <span data-k="n"><i style="background:#1c2333;border-color:#d9b25f"></i>нотейбл</span>
+  <span data-k="k"><i style="background:#3a2a12;border-color:#f2a24a"></i>кистоун</span>
+  <span data-k="j"><i style="background:#103026;border-color:#5fe0a0"></i>самоцвет</span>
+  <span data-k="m"><i style="background:#251a3a;border-color:#b489f5"></i>мастерство</span>
+  <span data-k="asc"><i style="background:#241c3d;border-color:#c39cf5"></i>вознесение</span>
+  <span data-k="cs"><i style="background:#3b2f14;border-color:#f2d488"></i>старт класса</span>
   <span class="lx">колесо — зум · перетаскивание — сдвиг · клик — подробности · / — поиск</span>
 </div>
 
@@ -126,52 +148,124 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
 'use strict';
 const DATA = JSON.parse(document.getElementById('tree-data').textContent);
 const N = DATA.nodes, E = DATA.edges;
+const D1 = DATA.d1, D2 = DATA.d2;
 const TAU = Math.PI * 2;
 
 const TYPE = {
-  s:   {label:'Малое пассивное умение', r:14, min:1.1, max:22, fill:'#131a26', stroke:'#3d4a61', lw:1.4, label:0,     lc:'#9fb0c8'},
-  a:   {label:'Характеристика',         r:19, min:1.5, max:26, fill:'#1a2333', stroke:'#647896', lw:1.6, label:0,     lc:'#b8c7dd'},
-  n:   {label:'Нотейбл',                r:27, min:2.4, max:36, fill:'#1c2333', stroke:'#d9b25f', lw:2.2, label:0.26,  lc:'#e6cf9a'},
-  k:   {label:'Кистоун',                r:40, min:3.2, max:48, fill:'#3a2a12', stroke:'#f2a24a', lw:2.8, label:0.07,  lc:'#ffbe73'},
-  j:   {label:'Слот самоцвета',         r:24, min:2.2, max:30, fill:'#103026', stroke:'#5fe0a0', lw:2.0, label:0,     lc:'#8fe9bf'},
-  m:   {label:'Мастерство',             r:30, min:2.4, max:36, fill:'#251a3a', stroke:'#b489f5', lw:2.2, label:0.5,   lc:'#cdb2fa'},
-  cs:  {label:'Старт класса',           r:40, min:3.4, max:48, fill:'#3b2f14', stroke:'#f2d488', lw:3.0, label:0.075, lc:'#ffe7a3'},
-  as:  {label:'Старт вознесения',       r:36, min:3.0, max:44, fill:'#33255a', stroke:'#d3b7ff', lw:2.6, label:0.06,  lc:'#e0d0ff'},
-  an:  {label:'Нотейбл вознесения',     r:27, min:2.4, max:36, fill:'#241c3d', stroke:'#c39cf5', lw:2.2, label:0.18,  lc:'#d9c2ff'},
-  asm: {label:'Вознесение',             r:14, min:1.1, max:22, fill:'#1e1830', stroke:'#6d5b9c', lw:1.4, label:0,     lc:'#b9a8e8'},
-  o:   {label:'Выбор вознесения',       r:30, min:2.8, max:38, fill:'#2c1f4a', stroke:'#e3a8ff', lw:2.6, label:0.18,  lc:'#ecc9ff'}
+  s:   {label:'Малое пассивное умение', r:14, min:1.1, max:22, fill:'#131a26', stroke:'#3d4a61', lw:1.4, lc:'#9fb0c8'},
+  a:   {label:'Характеристика',         r:19, min:1.6, max:26, fill:'#1a2333', stroke:'#647896', lw:1.6, lc:'#b8c7dd'},
+  n:   {label:'Нотейбл',                r:27, min:2.4, max:36, fill:'#1c2333', stroke:'#d9b25f', lw:2.2, lc:'#e6cf9a'},
+  k:   {label:'Кистоун',                r:40, min:3.2, max:48, fill:'#3a2a12', stroke:'#f2a24a', lw:2.8, lc:'#ffbe73'},
+  j:   {label:'Слот самоцвета',         r:24, min:2.2, max:30, fill:'#103026', stroke:'#5fe0a0', lw:2.0, lc:'#8fe9bf'},
+  m:   {label:'Мастерство',             r:30, min:2.4, max:36, fill:'#251a3a', stroke:'#b489f5', lw:2.2, lc:'#cdb2fa'},
+  cs:  {label:'Старт класса',           r:40, min:3.4, max:48, fill:'#3b2f14', stroke:'#f2d488', lw:3.0, lc:'#ffe7a3'},
+  as:  {label:'Старт вознесения',       r:36, min:3.0, max:44, fill:'#33255a', stroke:'#d3b7ff', lw:2.6, lc:'#e0d0ff'},
+  an:  {label:'Нотейбл вознесения',     r:27, min:2.4, max:36, fill:'#241c3d', stroke:'#c39cf5', lw:2.2, lc:'#d9c2ff'},
+  asm: {label:'Вознесение',             r:14, min:1.1, max:22, fill:'#1e1830', stroke:'#6d5b9c', lw:1.4, lc:'#b9a8e8'},
+  o:   {label:'Выбор вознесения',       r:30, min:2.8, max:38, fill:'#2c1f4a', stroke:'#e3a8ff', lw:2.6, lc:'#ecc9ff'}
 };
 const LABEL_FONT = '600 12px "Segoe UI", Roboto, sans-serif';
 const LABEL_FONT_SM = '600 11px "Segoe UI", Roboto, sans-serif';
+const BIG_FONT = '700 13px "Segoe UI", Roboto, sans-serif';
 
 for (const n of N) {
   n.asc = !!n.a;
   n._h = ((n.ru || '') + '\n' + (n.en || '') + '\n' + (n.s || []).join('\n')).toLowerCase();
-  n._x = null; n._y = null; n._r = 0; n._lab = false;
+  n._x = null; n._y = null; n._r = 0; n._lab = false; n._v = false;
 }
+
+function inLevel(n, lv) {
+  if (lv === 4) return n.asc;
+  if (n.asc) return false;
+  if (lv === 3) return true;
+  return n.d != null && n.d <= (lv === 1 ? D1 : D2);
+}
+for (let lv = 1; lv <= 4; lv++) for (const n of N) n['_l' + lv] = inLevel(n, lv);
 
 // ---------- состояние ----------
 const cv = document.getElementById('cv');
 const ctx = cv.getContext('2d');
 let W = 0, H = 0, dpr = 1;
 let cam = {x: 0, y: 0, s: 0.04};
-let showAsc = true, focusMode = false, lang = 'ru';
+let level = 1, lang = 'ru';
 let hovered = null, selected = null, matches = [], matchPos = -1;
 
 const $ = id => document.getElementById(id);
 const qEl = $('q'), qCount = $('qcount'), resultsEl = $('results'), tip = $('tip');
 const info = $('info'), infoBody = $('infoBody');
-const showAscEl = $('showAsc'), focusModeEl = $('focusMode'), btnLang = $('btnLang');
-
-const counts = {};
-for (const n of N) counts[n.t] = (counts[n.t] || 0) + 1;
-$('meta').textContent = `Узлов: ${N.length} · нотейблов: ${counts.n || 0} · кистоунов: ${counts.k || 0} · ` +
-  `вознесений: ${counts.as || 0} · мастерств: ${counts.m || 0}. Названия — русский клиент, ` +
-  `тексты эффектов — английские (оригинал из игры).`;
+const introEl = $('intro'), btnLang = $('btnLang');
 
 function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
 function primaryName(n){ return lang === 'ru' ? (n.ru || n.en) : (n.en || n.ru); }
 function secondName(n){ const p = primaryName(n); const o = lang === 'ru' ? n.en : n.ru; return (o && o !== p) ? o : ''; }
+
+function layout(){
+  if (W > 760) return {l: 366, r: 14, t: 14, b: 62};
+  return {l: 12, r: 12, t: 12, b: 12};
+}
+function viewCenter(){
+  const a = layout();
+  return {x: a.l + (W - a.l - a.r) / 2, y: a.t + (H - a.t - a.b) / 2};
+}
+
+// ---------- вступление для каждого уровня ----------
+const L1_LIST = N.filter(n => (n.t === 's' || n.t === 'a' || n.t === 'n' || n.t === 'k' || n.t === 'm') && n._l1 && !n.asc);
+const L2_LIST = N.filter(n => (n.t === 's' || n.t === 'a' || n.t === 'n' || n.t === 'k' || n.t === 'm') && n._l2 && !n.asc);
+const MAIN_N = N.filter(n => !n.asc).length;
+const ASC_N = N.filter(n => n.asc).length;
+
+const HINTS = {
+  s: '<b>мелкие точки</b> — малые узлы: скромные прибавки к урону и защите',
+  a: '<b>серо-синие точки</b> — характеристики: +5 к любому атрибуту (сила, ловкость или интеллект)',
+  n: '<b>жёлтые круги</b> — нотейблы: важные бонусы, ради них идут вглубь',
+  k: '<b>крупные оранжевые круги</b> — кистоуны: меняют правила игры',
+  m: '<b>фиолетовые</b> — мастерство: особые узлы, разберём их позже'
+};
+function presentList(list){
+  const have = new Set(list.map(n => n.t));
+  return ['s', 'a', 'n', 'k', 'm'].filter(t => have.has(t)).map(t => `<li>${HINTS[t]}</li>`).join('');
+}
+
+function introHTML(lv){
+  if (lv === 1) return `
+    <p><b>Ты — Ведьма.</b> Дерево начинается в центре: каждое очко умения открывает один соседний узел.</p>
+    <p>Здесь только <b>${N.filter(n => n._l1).length} узлов</b> в ${D1} шагах от старта — самое начало, без лишнего.</p>
+    <ul>${presentList(L1_LIST)}</ul>
+    <p>Наведи на узел или нажми на него — увидишь, что он даёт. Колесо мыши приближает.</p>
+    <p class="src">Названия — из русского клиента, тексты эффектов — английские (оригинал игры).</p>`;
+  if (lv === 2) return `
+    <p><b>Продвинутый.</b> Стартовая зона Ведьмы: <b>${N.filter(n => n._l2).length} узлов</b> в ${D2} шагах от старта.</p>
+    <p>Уже видно, куда растут ветки: урон от чар, энергетический щит, хаос, приспешники. Кроме «Необузданной мощи» и «Чистой энергии» появились новые нотейблы: «Привычные знаки», «Открытый разум», «Подавляющий щит», «Скорая перезарядка».</p>
+    <ul>${presentList(L2_LIST)}</ul>
+    <p>Приближай колесом мыши: подписи появляются, когда узлы рядом.</p>`;
+  if (lv === 3) return `
+    <p><b>Всё дерево.</b> Основная сеть целиком: <b>${MAIN_N}</b> узлов. Она общая для всех классов — Ведьма просто стартует в центре.</p>
+    <p><b>Кистоуны</b> (крупные оранжевые) меняют правила и часто имеют цену. Например, «Разум превыше материи»: весь урон сначала тратит ману, а не здоровье.</p>
+    <p><b>Нотейблы</b> — жёлтые круги, <b>мастерства</b> — фиолетовые, <b>слоты самоцветов</b> — зелёные ромбы.</p>
+    <p>Вознесения Ведьмы вынесены на следующий уровень.</p>`;
+  return `
+    <p><b>Вознесение — это подкласс.</b> Его выбирают один раз в Act 2, после Испытания Сехем. Оно даёт отдельную маленькую ветку из 8 очков.</p>
+    <p>У Ведьмы три варианта:</p>
+    <ul>
+      <li><b>Инферналист</b> — огонь и демоны. «Ты ищешь силы любой ценой…»</li>
+      <li><b>Маг крови</b> — сила через кровь и жизнь. «В поисках силы ты отправился внутрь себя».</li>
+      <li><b>Лич</b> — смерть и хаос. «Смерть — твоя вотчина, плоть — лишь материал, который нужно подчинить».</li>
+    </ul>
+    <p>Твой план — <b>Лич</b>: зелёные цифры на карте — «Мистическое усиление» → «Бездушная форма» → «Вечная жизнь».</p>
+    <p class="dim">В данных игры есть ещё «Лич Бездны», но отдельной ветки в экспорте у него нет.</p>
+    <p>Приблизь колесом, чтобы прочитать остальные узлы ветки (всего ${ASC_N} узлов).</p>`;
+}
+function updateLegend(){
+  const present = new Set();
+  for (const n of N) {
+    if (!n['_l' + level]) continue;
+    const k = n.asc ? 'asc' : n.t;
+    present.add(k);
+  }
+  document.querySelectorAll('#legend span[data-k]').forEach(el => {
+    el.hidden = !present.has(el.dataset.k);
+  });
+}
 
 // ---------- размеры ----------
 function resize(){
@@ -183,6 +277,17 @@ function resize(){
 window.addEventListener('resize', resize);
 
 // ---------- отрисовка ----------
+function labelAllowed(n, T, s, lv){
+  if (lv <= 2) return n.t === 'cs' || n.t === 'as' || n.t === 'n' || n.t === 'k' || n.t === 'm' || n.t === 'an' || n.t === 'o';
+  if (lv === 4) {
+    if (n.t === 'as' || n.t === 'an' || n.t === 'o') return true;
+    if (n.t === 'm') return s >= 0.3;
+    return false;
+  }
+  const need = {n: 0.26, k: 0.07, m: 0.5, cs: 0.075};
+  return (n.t in need) && s >= need[n.t];
+}
+
 function render(){
   if (!W) return;
   const s = cam.s, hw = W / 2, hh = H / 2;
@@ -195,15 +300,13 @@ function render(){
   const lw = clamp(7 * s, 0.75, 3.2);
   for (const e of E) {
     const a = N[e[0]], b = N[e[1]];
-    if (!showAsc && (a.asc || b.asc)) continue;
+    if (!a._v || !b._v) continue;
     const ax = (a.x - cam.x) * s + hw, ay = (a.y - cam.y) * s + hh;
     const bx = (b.x - cam.x) * s + hw, by = (b.y - cam.y) * s + hh;
     const m = 500;
     if ((ax < -m && bx < -m) || (ax > W + m && bx > W + m) ||
         (ay < -m && by < -m) || (ay > H + m && by > H + m)) continue;
-    const ascEdge = a.asc && b.asc;
-    ctx.strokeStyle = ascEdge ? '#2b2342' : '#222b3c';
-    ctx.globalAlpha = focusMode ? 0.55 : 1;
+    ctx.strokeStyle = (a.asc && b.asc) ? '#2b2342' : '#222b3c';
     ctx.lineWidth = lw;
     ctx.beginPath();
     if (e.length === 4) {
@@ -221,18 +324,15 @@ function render(){
     }
     ctx.stroke();
   }
-  ctx.globalAlpha = 1;
 
   // --- узлы ---
   for (const n of N) {
-    if (!showAsc && n.asc) { n._x = null; continue; }
+    if (!n._v) { n._x = null; continue; }
     const x = (n.x - cam.x) * s + hw, y = (n.y - cam.y) * s + hh;
     if (x < -50 || x > W + 50 || y < -50 || y > H + 50) { n._x = null; continue; }
     const T = TYPE[n.t] || TYPE.s;
     const r = Math.min(Math.max(T.r * s, T.min), T.max);
     n._x = x; n._y = y; n._r = r;
-    const dim = focusMode && (n.t === 's' || n.t === 'a' || n.t === 'asm');
-    ctx.globalAlpha = dim ? 0.16 : 1;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, TAU);
     ctx.fillStyle = T.fill; ctx.fill();
@@ -251,30 +351,77 @@ function render(){
       ctx.lineWidth = 1.3; ctx.strokeStyle = '#8ff0c4'; ctx.restore();
     }
   }
-  ctx.globalAlpha = 1;
 
-  // --- подписи ---
+  // --- подписи (с проверкой на пересечение: что не влезло — появится при приближении) ---
   ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   ctx.lineJoin = 'round';
+  for (const n of N) n._lab = false;
+  const cand = [];
+  const matchLabels = matches.length > 0 && matches.length <= 40;
   for (const n of N) {
-    n._lab = false;
     if (n._x == null) continue;
     const T = TYPE[n.t] || TYPE.s;
-    if (T.label === 0) continue;
-    if (T.label > 0 && s < T.label) continue;
-    if (focusMode && (n.t === 's' || n.t === 'a' || n.t === 'asm') && n !== hovered && n !== selected) continue;
-    if (n._x < -120 || n._x > W + 120 || n._y < -30 || n._y > H + 30) continue;
-    drawLabel(n, T.lc, n.t === 'cs' || n.t === 'as' ? '700 13px "Segoe UI", Roboto, sans-serif' : (n.t === 'm' ? LABEL_FONT_SM : LABEL_FONT));
+    if (!labelAllowed(n, T, s, level)) continue;
+    if (n._x < -140 || n._x > W + 140 || n._y < -30 || n._y > H + 30) continue;
+    const big = (n.t === 'cs' || n.t === 'as');
+    const font = big ? BIG_FONT : (n.t === 'm' ? LABEL_FONT_SM : LABEL_FONT);
+    let pri = 7;
+    if (n === selected) pri = 0;
+    else if (n === hovered) pri = 1;
+    else if (matchLabels && matches.includes(n)) pri = 2;
+    else if (n.p) pri = 3;
+    else if (n.t === 'k') pri = 4;
+    else if (big) pri = 5;
+    else if (n.t === 'n' || n.t === 'an' || n.t === 'o') pri = 6;
+    cand.push({n, T, font, big, pri});
+  }
+  cand.sort((a, b) => a.pri - b.pri || a.n._y - b.n._y || a.n._x - b.n._x);
+  const boxes = [];
+  for (const c of cand) {
+    const n = c.n;
+    const text = primaryName(n);
+    if (!text) continue;
+    ctx.font = c.font;
+    const w = ctx.measureText(text).width;
+    const x0 = n._x - w / 2 - 3, x1 = n._x + w / 2 + 3;
+    const ty = n._y + n._r + 4;
+    const y0 = ty - 2, y1 = ty + (c.big ? 16 : 14);
+    let hit = false;
+    for (const b of boxes) { if (x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]) { hit = true; break; } }
+    if (hit && c.pri > 1) continue;
+    boxes.push([x0, y0, x1, y1]);
+    ctx.lineWidth = 3.6; ctx.strokeStyle = 'rgba(8,11,17,.92)';
+    ctx.strokeText(text, n._x, ty);
+    ctx.fillStyle = c.T.lc;
+    ctx.fillText(text, n._x, ty);
+    n._lab = true;
   }
 
   // --- совпадения поиска ---
   if (matches.length) {
-    const many = matches.length > 40;
     for (const n of matches) {
       if (n._x == null) continue;
       ctx.beginPath(); ctx.arc(n._x, n._y, n._r + 4, 0, TAU);
       ctx.lineWidth = 2.2; ctx.strokeStyle = '#ffd84a'; ctx.stroke();
-      if (!many && !n._lab) drawLabel(n, '#ffe27a');
+      if (!matchLabels && !n._lab) drawLabel(n, '#ffe27a');
+    }
+  }
+
+  // --- план Лича на уровне вознесения ---
+  if (level === 4) {
+    for (const n of N) {
+      if (!n._v || !n.p || n._x == null) continue;
+      ctx.beginPath(); ctx.arc(n._x, n._y, n._r + 6, 0, TAU);
+      ctx.lineWidth = 2.6; ctx.strokeStyle = '#6ef0a6'; ctx.stroke();
+      const bx = n._x + n._r * 0.85, by = n._y - n._r * 0.85;
+      ctx.beginPath(); ctx.arc(bx, by, 8.5, 0, TAU);
+      ctx.fillStyle = '#173d2a'; ctx.fill();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = '#6ef0a6'; ctx.stroke();
+      ctx.fillStyle = '#eafff2';
+      ctx.font = '700 11px "Segoe UI", Roboto, sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(n.p), bx, by + 0.5);
+      ctx.textBaseline = 'top';
     }
   }
 
@@ -282,16 +429,16 @@ function render(){
   if (selected && selected._x != null) {
     ctx.beginPath(); ctx.arc(selected._x, selected._y, selected._r + 6, 0, TAU);
     ctx.lineWidth = 2.4; ctx.strokeStyle = '#ffffff'; ctx.stroke();
-    if (!selected._lab && (!matches.includes(selected) || matches.length > 40)) drawLabel(selected, '#ffffff');
+    if (!selected._lab) drawLabel(selected, '#ffffff');
   }
   if (hovered && hovered._x != null && hovered !== selected) {
     ctx.beginPath(); ctx.arc(hovered._x, hovered._y, hovered._r + 3.5, 0, TAU);
     ctx.lineWidth = 1.8; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke();
-    if (!hovered._lab && !matches.includes(hovered)) drawLabel(hovered, '#ffffff');
+    if (!hovered._lab) drawLabel(hovered, '#ffffff');
   }
 
-  // --- легенда стартов классов, когда дерево показано целиком ---
-  if (s < 0.075) {
+  // --- на обзоре всего дерева: короткие подписи стартов классов вокруг центра ---
+  if (level === 3 && s < 0.075) {
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     ctx.font = '600 11px "Segoe UI", Roboto, sans-serif';
     for (const n of N) {
@@ -319,30 +466,41 @@ function drawLabel(n, color, font){
 }
 
 // ---------- камера ----------
-function fitAll(){
-  let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
+function fitLevel(){
+  let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9, any = false;
   for (const n of N) {
-    if (!showAsc && n.asc) continue;
+    if (!n._v) continue;
+    any = true;
     if (n.x < minx) minx = n.x; if (n.x > maxx) maxx = n.x;
     if (n.y < miny) miny = n.y; if (n.y > maxy) maxy = n.y;
   }
-  const padX = Math.min(360, W * 0.25), padY = 30;
-  const bw = maxx - minx + 160, bh = maxy - miny + 160;
-  cam.s = clamp(Math.min((W - padX * 2) / bw, (H - padY * 2) / bh), 0.02, 4);
-  cam.x = (minx + maxx) / 2; cam.y = (miny + maxy) / 2;
+  if (!any) return;
+  const a = layout();
+  const availW = Math.max(200, W - a.l - a.r), availH = Math.max(200, H - a.t - a.b);
+  // запас по краям: на уровне вознесений подписи шире самих кластеров
+  const m = level === 4 ? 950 : Math.max(160, Math.min(500, (maxx - minx + maxy - miny) * 0.03));
+  const bw = maxx - minx + m * 2, bh = maxy - miny + m * 2;
+  const s = clamp(Math.min(availW / bw, availH / bh), 0.012, 4);
+  const vc = viewCenter();
+  cam.s = s;
+  cam.x = (minx + maxx) / 2 - (vc.x - W / 2) / s;
+  cam.y = (miny + maxy) / 2 - (vc.y - H / 2) / s;
   render();
 }
 function zoomAt(sx, sy, factor){
   const wx = (sx - W / 2) / cam.s + cam.x, wy = (sy - H / 2) / cam.s + cam.y;
-  cam.s = clamp(cam.s * factor, 0.02, 4);
+  cam.s = clamp(cam.s * factor, 0.012, 4);
   cam.x = wx - (sx - W / 2) / cam.s;
   cam.y = wy - (sy - H / 2) / cam.s;
   render();
 }
+function zoomCenter(factor){
+  const c = viewCenter();
+  zoomAt(c.x, c.y, factor);
+}
 function focusNode(n, sc){
-  if (n.asc && !showAsc) { showAsc = true; showAscEl.checked = true; }
   cam.x = n.x; cam.y = n.y;
-  if (sc) cam.s = sc; else cam.s = Math.max(cam.s, 0.55);
+  cam.s = sc || Math.max(cam.s, 0.55);
   render();
 }
 
@@ -379,7 +537,7 @@ function statsHTML(n){
   }
   if (n.t === 'j') return '<ul class="slist"><li>Сюда вставляется самоцвет.</li></ul>';
   if (n.t === 'cs') return `<ul class="slist"><li>Старт класса: ${esc(n.c || '')}</li></ul>`;
-  if (n.t === 'as') return `<ul class="slist"><li>Старт вознесения: ${esc(n.an || n.en || '')}</li></ul>`;
+  if (n.t === 'as') return `<ul class="slist"><li>Старт ветки вознесения «${esc(n.an || n.en || '')}».</li></ul>`;
   if (n.t === 'm') return '<ul class="slist"><li class="note">Текст эффекта этого узла мастерства в экспорте отсутствует.</li></ul>';
   if (n.t === 's' || n.t === 'a') return `<ul class="slist"><li>${esc(primaryName(n))}</li></ul>`;
   return '';
@@ -391,6 +549,7 @@ function cardHTML(n){
   let h = `<div class="${cls}">${esc(typeLabel(n))}</div>`;
   h += `<div class="name">${esc(p)}</div>`;
   if (s2) h += `<div class="name-en">${esc(s2)}</div>`;
+  if (n.p) h += `<div class="name-en plan">План Лича: шаг ${n.p} из 3</div>`;
   h += statsHTML(n);
   if (n.c && n.t !== 'cs') h += `<div class="name-en">Старт: ${esc(n.c)}</div>`;
   if (n.f) h += `<div class="flav">${esc(n.f)}</div>`;
@@ -417,6 +576,20 @@ function updateInfo(){
   if (!selected) { info.classList.remove('open'); infoBody.innerHTML = ''; return; }
   infoBody.innerHTML = cardHTML(selected);
   info.classList.add('open');
+}
+
+// ---------- уровни ----------
+function setLevel(lv){
+  level = lv;
+  for (const n of N) n._v = n['_l' + lv];
+  document.querySelectorAll('.lv').forEach(b => b.classList.toggle('on', +b.dataset.lv === lv));
+  introEl.innerHTML = introHTML(lv);
+  selected = null; hovered = null; hideTip();
+  updateInfo();
+  updateLegend();
+  matchPos = -1;
+  fitLevel();
+  if (qEl.value.trim()) runSearch();
 }
 
 // ---------- события мыши ----------
@@ -464,16 +637,14 @@ cv.addEventListener('wheel', e => {
   const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
   zoomAt(e.clientX, e.clientY, Math.exp(-dy * 0.0013));
 }, {passive: false});
-cv.addEventListener('dblclick', e => {
-  zoomAt(e.clientX, e.clientY, 1.8);
-});
+cv.addEventListener('dblclick', e => { zoomAt(e.clientX, e.clientY, 1.8); });
 
 // ---------- поиск ----------
 function runSearch(){
   const v = qEl.value.trim().toLowerCase();
   if (!v) { matches = []; matchPos = -1; qCount.textContent = ''; resultsEl.classList.add('hidden'); render(); return; }
   const words = v.split(/\s+/);
-  matches = N.filter(n => words.every(w => n._h.includes(w)));
+  matches = N.filter(n => n._v && words.every(w => n._h.includes(w)));
   matchPos = -1;
   qCount.textContent = matches.length ? matches.length + ' найд.' : 'нет';
   if (matches.length) {
@@ -486,7 +657,7 @@ function runSearch(){
     }).join('');
     resultsEl.classList.remove('hidden');
   } else {
-    resultsEl.innerHTML = '<div class="res"><div class="rt">Ничего не нашлось</div></div>';
+    resultsEl.innerHTML = '<div class="res"><div class="rt">Ничего не нашлось на этом уровне</div></div>';
     resultsEl.classList.remove('hidden');
   }
   render();
@@ -512,8 +683,7 @@ qEl.addEventListener('blur', () => { setTimeout(() => resultsEl.classList.add('h
 qEl.addEventListener('focus', () => { if (qEl.value.trim() && matches.length) resultsEl.classList.remove('hidden'); });
 
 // ---------- кнопки и переключатели ----------
-showAscEl.addEventListener('change', () => { showAsc = showAscEl.checked; render(); });
-focusModeEl.addEventListener('change', () => { focusMode = focusModeEl.checked; render(); });
+document.querySelectorAll('.lv').forEach(b => b.addEventListener('click', () => setLevel(+b.dataset.lv)));
 btnLang.addEventListener('click', () => {
   lang = lang === 'ru' ? 'en' : 'ru';
   btnLang.textContent = lang.toUpperCase();
@@ -521,13 +691,9 @@ btnLang.addEventListener('click', () => {
   if (selected) updateInfo();
   render();
 });
-$('btnFit').addEventListener('click', fitAll);
-$('btnWitch').addEventListener('click', () => {
-  const w = N[DATA.witch]; if (!w) return;
-  selected = w; cam.x = w.x; cam.y = w.y; cam.s = 0.5; updateInfo(); render();
-});
-$('btnIn').addEventListener('click', () => zoomAt(W / 2, H / 2, 1.4));
-$('btnOut').addEventListener('click', () => zoomAt(W / 2, H / 2, 1 / 1.4));
+$('btnFit').addEventListener('click', fitLevel);
+$('btnIn').addEventListener('click', () => zoomCenter(1.4));
+$('btnOut').addEventListener('click', () => zoomCenter(1 / 1.4));
 $('infoClose').addEventListener('click', () => { selected = null; updateInfo(); render(); });
 
 window.addEventListener('keydown', e => {
@@ -535,14 +701,15 @@ window.addEventListener('keydown', e => {
   if (tag === 'INPUT') return;
   if (e.key === '/' || e.key === 'k' || e.key === 'к') { e.preventDefault(); qEl.focus(); qEl.select(); }
   else if (e.key === 'Escape') { if (selected) { selected = null; updateInfo(); render(); } }
-  else if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') { fitAll(); }
-  else if (e.key === '+' || e.key === '=') { zoomAt(W / 2, H / 2, 1.4); }
-  else if (e.key === '-' || e.key === '_') { zoomAt(W / 2, H / 2, 1 / 1.4); }
+  else if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') { fitLevel(); }
+  else if (e.key === '+' || e.key === '=') { zoomCenter(1.4); }
+  else if (e.key === '-' || e.key === '_') { zoomCenter(1 / 1.4); }
+  else if (e.key >= '1' && e.key <= '4') { setLevel(+e.key); }
 });
 
 // ---------- старт ----------
 resize();
-fitAll();
+setLevel(1);
 })();
 </script>
 </body>
