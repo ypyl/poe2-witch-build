@@ -122,7 +122,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
     <button class="lv" data-lv="1"><b>1</b><span><strong>Новичок</strong><em>ур. 1–16 · 14 очков</em></span></button>
     <button class="lv" data-lv="2"><b>2</b><span><strong>Продвинутый</strong><em>ур. 17–43 · +27</em></span></button>
     <button class="lv" data-lv="3"><b>3</b><span><strong>Вознесение</strong><em>Лич · Act 2</em></span></button>
-    <button class="lv" data-lv="4"><b>4</b><span><strong>Весь план</strong><em>ур. 44–83 · +40</em></span></button>
+    <button class="lv" data-lv="4"><b>4</b><span><strong>Мастер</strong><em>ур. 44–83 · +40</em></span></button>
   </div>
   <div id="intro"></div>
   <div class="searchrow">
@@ -166,7 +166,6 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
 'use strict';
 const DATA = JSON.parse(document.getElementById('tree-data').textContent);
 const N = DATA.nodes, E = DATA.edges;
-const D1 = DATA.d1;
 const TAU = Math.PI * 2;
 
 const TYPE = {
@@ -185,7 +184,7 @@ const TYPE = {
 const LABEL_FONT = '600 12px "Segoe UI", Roboto, sans-serif';
 const LABEL_FONT_SM = '600 11px "Segoe UI", Roboto, sans-serif';
 const BIG_FONT = '700 13px "Segoe UI", Roboto, sans-serif';
-const STAGE_NAME = {1: 'Новичок', 2: 'Продвинутый', 4: 'Весь план'};
+const STAGE_NAME = {1: 'Новичок', 2: 'Продвинутый', 4: 'Мастер'};
 
 for (const n of N) {
   n.asc = !!n.a;
@@ -195,9 +194,10 @@ for (const n of N) {
 
 function inLevel(n, lv) {
   if (lv === 3) return n.asc;
-  if (n.asc) return false;
-  if (lv === 2 || lv === 4) return true;
-  return n.d != null && n.d <= D1;
+  if (n.asc || n.v == null) return false;
+  if (lv === 4) return true;
+  if (lv === 2) return n.v <= 2;
+  return n.v === 1;
 }
 for (let lv = 1; lv <= 4; lv++) for (const n of N) n['_l' + lv] = inLevel(n, lv);
 
@@ -224,7 +224,7 @@ function lichPlan(n){ return level === 3 && !!n.p; }
 function hasMarker(n){ return isDone(n) || isPlanNow(n) || lichPlan(n); }
 
 function layout(){
-  if (W > 760) return {l: 380, r: 14, t: 14, b: 62};
+  if (W > 760) return {l: 380, r: 14, t: 14, b: 100};
   return {l: 12, r: 12, t: 12, b: 12};
 }
 function viewCenter(){
@@ -267,7 +267,7 @@ function introHTML(lv){
     <p class="dim">В данных игры есть ещё «Лич Бездны», но отдельной ветки в экспорте у него нет.</p>
     <p>Приблизь колесом, чтобы прочитать остальные узлы (всего 60 узлов трёх веток).</p>`;
   return `
-    <p><b>Весь план целиком: ещё 40 очков</b> (шаги 42–81, ориентировочно до ~83 уровня). <span class="g">Зелёное</span> — пройденный путь, <span class="y">жёлтые цифры</span> — что брать дальше.</p>
+    <p><b>Мастер: оставшиеся 40 очков</b> (шаги 42–81, ориентировочно до ~83 уровня). <span class="g">Зелёные галочки</span> — пройденные этапы, <span class="y">жёлтые цифры</span> — что брать дальше. На карте только нужные ветки.</p>
     <ul>
       <li><b>Шаги 42–46 — «Зона контроля»</b>: проклятия шире и сильнее, проклятые враги замедляются.</li>
       <li><b>Шаги 47–52 — «Впасть в одержимость»</b>: +10% скорости сотворения и +13% к сопротивлению хаосу.</li>
@@ -278,7 +278,7 @@ function introHTML(lv){
       <li><b>Шаги 77–80 — «Расцвет души»</b>: щит начинает восстанавливаться ещё быстрее.</li>
       <li><b>Шаг 81 — «Освящённая корона»</b>: +70% ЭЩ со шлема.</li>
     </ul>
-    <p>После 40-го шага порядок можно менять под то, что падает. Здесь показано всё основное дерево: колесо — зум, перетаскивание — сдвиг, поиск — по узлам этапа.</p>`;
+    <p>После 40-го шага порядок можно менять под то, что падает. Колесо — зум, перетаскивание — сдвиг, поиск — по узлам этапа.</p>`;
 }
 function updateLegend(){
   const present = new Set();
@@ -312,13 +312,11 @@ window.addEventListener('resize', resize);
 
 // ---------- подписи ----------
 function labelAllowed(n, s, lv){
-  if (n.t === 'cs') return !(lv === 4 && s < 0.075);
-  if (n.t === 'as') return true;
+  if (n.t === 'cs' || n.t === 'as') return true;
   const notable = n.t === 'n' || n.t === 'k' || n.t === 'an' || n.t === 'o';
   const marker = hasMarker(n);
-  if (lv === 1) return notable || (n.t === 'm' && s >= 0.22);
   if (lv === 3) return (notable && (s >= 0.08 || marker)) || (n.t === 'm' && s >= 0.35);
-  return (notable && (s >= 0.07 || marker)) || (n.t === 'm' && s >= 0.35);
+  return notable || (n.t === 'm' && s >= 0.22);
 }
 
 function badgeInfo(n){
@@ -497,21 +495,6 @@ function render(){
     if (!hovered._lab) drawLabel(hovered, '#ffffff');
   }
 
-  // --- обзор всего дерева: короткие подписи стартов классов вокруг центра ---
-  if (level === 4 && s < 0.075) {
-    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    ctx.font = '600 11px "Segoe UI", Roboto, sans-serif';
-    for (const n of N) {
-      if (n.t !== 'cs' || n._x == null) continue;
-      const ang = Math.atan2(n.y - cam.y, n.x - cam.x);
-      const lx = n._x + Math.cos(ang) * 48, ly = n._y + Math.sin(ang) * 34;
-      const text = primaryName(n).split(' / ')[0];
-      ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(8,11,17,.92)';
-      ctx.strokeText(text, lx, ly - 6);
-      ctx.fillStyle = '#ffe7a3';
-      ctx.fillText(text, lx, ly - 6);
-    }
-  }
 }
 
 function drawLabel(n, color, font){
@@ -530,26 +513,15 @@ function fitLevel(){
   let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9, any = false;
   for (const n of N) {
     if (!n._v) continue;
-    if ((level === 2 || level === 4) && !hasMarker(n)) continue;   // на больших этапах центрируемся на маршруте
     any = true;
     if (n.x < minx) minx = n.x; if (n.x > maxx) maxx = n.x;
     if (n.y < miny) miny = n.y; if (n.y > maxy) maxy = n.y;
   }
-  if (!any) {
-    for (const n of N) {
-      if (!n._v) continue;
-      any = true;
-      if (n.x < minx) minx = n.x; if (n.x > maxx) maxx = n.x;
-      if (n.y < miny) miny = n.y; if (n.y > maxy) maxy = n.y;
-    }
-  }
   if (!any) return;
   const a = layout();
   const availW = Math.max(200, W - a.l - a.r), availH = Math.max(200, H - a.t - a.b);
-  let m = Math.max(160, Math.min(500, (maxx - minx + maxy - miny) * 0.03));
-  if (level === 2) m = 700;
+  let m = Math.max(160, Math.min(450, (maxx - minx + maxy - miny) * 0.03));
   if (level === 3) m = 950;
-  if (level === 4) m = 900;
   const bw = maxx - minx + m * 2, bh = maxy - miny + m * 2;
   const s = clamp(Math.min(availW / bw, availH / bh), 0.012, 4);
   const vc = viewCenter();

@@ -1,19 +1,18 @@
-"""Собирает автономный HTML-план прокачки Ведьмы (PoE2 1.0, билд ED + Инфекция).
+"""Собирает автономный HTML-гайд по билду Ведьмы (PoE2 1.0, ED + Инфекция).
 
 Координаты, граф и описания берутся из официального экспорта
 grindinggear/poe2-skilltree-export (data.json), русские названия —
 из локальной базы poe2.sqlite (лежит в основном проекте poe2).
 
-В данные попадают:
-  * всё основное дерево (оно общее для всех классов);
-  * только три ветки вознесений Ведьмы: Инферналист, Маг крови, Лич.
-
 Поверх дерева размечен путь прокачки по этапам (81 шаг, 81 очко):
   * stage 1 — «Новичок»: шаги 1–14, уровни 1–16 (ветки урона и щита, скорость, порог);
   * stage 2 — «Продвинутый»: шаги 15–41, уровни 17–43 (хаос, ЭЩ, мана, длительность, чары);
   * stage 3 — вознесение «Лич»: Мистическое усиление -> Бездушная форма -> Вечная жизнь;
-  * stage 4 — «Весь план»: шаги 42–81, уровни 44–83 (проклятия, Шёпот рока и остальное).
+  * stage 4 — «Мастер»: шаги 42–81, уровни 44–83 (проклятия, Шёпот рока и остальное).
 Маршрут посчитан по графу дерева (узлы мастерства как транзит не используются).
+
+На каждом этапе показывается только нужное поддерево: узлы маршрута до этапа
+включительно, весь кластер (группа) каждого такого узла и старт Ведьмы.
 
     python tools/tree_viewer.py
     python tools/tree_viewer.py --tree data/tree.json --db ../data/poe2.sqlite --out index.html
@@ -34,9 +33,6 @@ DB_CANDIDATES = [ROOT / "data" / "poe2.sqlite", ROOT.parent / "data" / "poe2.sql
 
 WITCH_START = "54447"
 WITCH_ASC = ("Witch1", "Witch2", "Witch3")
-
-# Дерево для первого этапа: окрестность старта Ведьмы.
-DEPTH_START = 7
 
 # Порядок шагов плана по этапам (маршрут по графу от старта Ведьмы).
 STAGE_NOVICE = [
@@ -286,24 +282,6 @@ def main():
         ids.append(k)
     idx = {k: i for i, k in enumerate(ids)}
 
-    # расстояние в шагах от старта Ведьмы по основному дереву
-    main = [k for k in ids if not tnodes[k].get("ascendancyId")]
-    idset = set(ids)
-    adj = collections.defaultdict(set)
-    for k in main:
-        for o in tnodes[k].get("out", []) or []:
-            if o in idset and not tnodes[o].get("ascendancyId"):
-                adj[k].add(o)
-                adj[o].add(k)
-    depth = {WITCH_START: 0}
-    queue = collections.deque([WITCH_START])
-    while queue:
-        cur = queue.popleft()
-        for nb in adj[cur]:
-            if nb not in depth:
-                depth[nb] = depth[cur] + 1
-                queue.append(nb)
-
     plan = {}  # id -> (stage, step)
     step = 0
     for stage, items in STAGES:
@@ -314,6 +292,23 @@ def main():
     missing = [i for i in list(plan) + list(LICH_PLAN) if i not in idx]
     if missing:
         raise SystemExit(f"нет узлов в экспорте дерева: {missing}")
+
+    # поддерево этапа: узлы маршрута до этапа включительно + весь кластер
+    # (группа) каждого такого узла + старт Ведьмы
+    tgroup = {k: tnodes[k].get("group") for k in ids}
+    is_asc = {k: bool(tnodes[k].get("ascendancyId")) for k in ids}
+
+    def subtree(stage):
+        base = [k for k, (st, _) in plan.items() if st <= stage]
+        gs = {tgroup[k] for k in base}
+        res = {k for k in ids if not is_asc[k] and tgroup[k] in gs}
+        res.update(base)
+        res.add(WITCH_START)
+        return res
+
+    vis1 = subtree(1)
+    vis2 = subtree(2) | vis1
+    vis4 = subtree(4) | vis2
 
     nodes = []
     for k in ids:
@@ -350,8 +345,13 @@ def main():
             node["ru"] = start_classes[k]
             node["en"] = start_classes_en[k]
             node["c"] = start_classes[k]
-        if k in depth:
-            node["d"] = depth[k]
+        if not asc_id:
+            if k in vis1:
+                node["v"] = 1
+            elif k in vis2:
+                node["v"] = 2
+            elif k in vis4:
+                node["v"] = 4
         if k in plan:
             node["st"], node["step"] = plan[k]
         if k in LICH_PLAN:
@@ -407,7 +407,6 @@ def main():
     data = {
         "nodes": nodes,
         "edges": edges,
-        "d1": DEPTH_START,
     }
 
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
@@ -420,15 +419,19 @@ def main():
     Path(args.out).write_text(out, encoding="utf-8")
 
     counts = collections.Counter(n["t"] for n in nodes)
+    vis_counts = collections.Counter(n.get("v") for n in nodes if n.get("v"))
     print(
         f"{args.out}: {len(nodes)} узлов, {len(edges)} связей, {len(out) / 1024:.0f} КБ"
     )
     print(
         f"план: {len(plan)} шагов "
         f"(новичок {len(STAGE_NOVICE)}, продвинутый {len(STAGE_ADVANCED)}, "
-        f"весь план {len(STAGE_MASTER)}), вознесение: {len(LICH_PLAN)}"
+        f"мастер {len(STAGE_MASTER)}), вознесение: {len(LICH_PLAN)}"
     )
-    print("типы:", dict(sorted(counts.items())))
+    print(
+        f"поддеревья по этапам: новичок {len(vis1)}, продвинутый {len(vis2)}, мастер {len(vis4)}"
+    )
+    print("типы:", dict(sorted(counts.items())), "v:", dict(sorted(vis_counts.items())))
 
 
 if __name__ == "__main__":
