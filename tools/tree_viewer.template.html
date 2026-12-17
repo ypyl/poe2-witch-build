@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Дерево пассивных умений — Path of Exile 2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#080b11; --panel:rgba(13,18,28,.92); --line:#243044; --line2:#33435c;
+  --fg:#dbe4f2; --fg2:#93a3ba; --fg3:#6a7a92; --gold:#e0b85c;
+  --accent:#6ea8ff; --accent2:#ffd84a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
+  font-family:"Segoe UI",Roboto,system-ui,sans-serif;overflow:hidden}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;cursor:grab;touch-action:none}
+#cv.drag{cursor:grabbing}
+.panel{position:fixed;background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+#top{left:14px;top:14px;width:332px;padding:12px 14px 10px;z-index:5}
+#top h1{margin:0 0 8px;font-size:15px;font-weight:700;letter-spacing:.2px;color:#f0e6cf}
+#top h1 .ver{font-weight:500;font-size:11px;color:var(--fg3);margin-left:6px}
+.searchrow{display:flex;gap:8px;align-items:center}
+#q{flex:1;min-width:0;height:32px;padding:0 10px;border-radius:7px;border:1px solid var(--line2);
+  background:#0b1220;color:var(--fg);font-size:13px;outline:none}
+#q:focus{border-color:var(--accent)}
+#q::-webkit-search-cancel-button{filter:invert(.8)}
+#qcount{font-size:12px;color:var(--fg2);min-width:56px;text-align:right;white-space:nowrap}
+#results{margin-top:6px;max-height:224px;overflow:auto;border:1px solid var(--line);border-radius:7px;background:#0b1220}
+#results.hidden{display:none}
+.res{padding:6px 9px;cursor:pointer;border-bottom:1px solid rgba(51,67,92,.35);line-height:1.25}
+.res:last-child{border-bottom:0}
+.res:hover,.res.sel{background:#16233a}
+.res .rn{font-size:13px;color:var(--fg)}
+.res .rt{font-size:11px;color:var(--fg3);margin-top:1px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.toggles label{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--fg2);cursor:pointer;user-select:none}
+.toggles input{accent-color:#6ea8ff;margin:0}
+.btn{height:28px;padding:0 10px;border-radius:7px;border:1px solid var(--line2);background:#111a2b;
+  color:var(--fg);font-size:12px;cursor:pointer;font-family:inherit}
+.btn:hover{background:#182640;border-color:#465c80}
+.btn:active{background:#1e304f}
+#btnLang{margin-left:auto;font-weight:600;min-width:44px}
+.meta{margin-top:8px;font-size:11px;color:var(--fg3);line-height:1.35}
+#info{right:14px;top:14px;width:344px;max-height:calc(100vh - 28px);overflow:auto;padding:14px 16px 16px;z-index:6;display:none}
+#info.open{display:block}
+#info .close{position:absolute;right:10px;top:8px;width:26px;height:26px;border-radius:6px;border:0;
+  background:transparent;color:var(--fg2);font-size:18px;cursor:pointer;line-height:1}
+#info .close:hover{background:#1a2740;color:#fff}
+.badge{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;
+  padding:2px 8px;border-radius:99px;border:1px solid var(--line2);color:var(--fg2);background:#101a2b;margin-bottom:8px}
+.badge.asc{border-color:#7a5fb8;color:#d5c2ff;background:#1c1533}
+.badge.key{border-color:#a86b28;color:#ffc27a;background:#2a1c0c}
+.badge.not{border-color:#8f7536;color:#e9cf8f;background:#1f1a0f}
+.name{font-size:18px;font-weight:700;color:#f3e9d2;line-height:1.25;margin:0 24px 2px 0}
+.name-en{font-size:12px;color:var(--fg3);margin-bottom:10px}
+.slist{margin:0 0 10px;padding:0;list-style:none}
+.slist li{position:relative;padding:4px 0 4px 12px;font-size:13px;line-height:1.4;color:#cfe0f5;border-left:2px solid #3a4c68;margin-bottom:3px}
+.slist li.bul{padding-left:22px;border-left-color:transparent}
+.slist li.bul:before{content:"";position:absolute;left:10px;top:11px;width:4px;height:4px;border-radius:50%;background:#7f93b0}
+.flav{font-size:12px;font-style:italic;color:var(--fg2);border-top:1px solid var(--line);padding-top:8px;margin-top:10px;line-height:1.45}
+.note{font-size:12px;color:var(--fg3);font-style:italic}
+#tip{position:fixed;z-index:9;max-width:380px;padding:10px 12px 11px;border-radius:9px;pointer-events:none;
+  background:rgba(9,13,21,.97);border:1px solid #33435c;box-shadow:0 10px 32px rgba(0,0,0,.6);display:none}
+#tip.show{display:block}
+#tip .name{font-size:15px;margin-right:0}
+#tip .name-en{font-size:11px;margin-bottom:6px}
+#tip .slist li{font-size:12px;padding-top:3px;padding-bottom:3px}
+#tip .badge{margin-bottom:6px}
+#legend{left:14px;bottom:14px;padding:8px 12px;display:flex;gap:6px 14px;flex-wrap:wrap;max-width:calc(100vw - 28px);z-index:4;font-size:11.5px;color:var(--fg2);align-items:center}
+#legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#legend i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid #888;flex:none}
+#legend .lx{color:var(--fg3)}
+@media (max-width:760px){
+  #top{width:calc(100vw - 28px)}
+  #info{left:14px;right:14px;width:auto;top:auto;bottom:14px;max-height:45vh}
+  #legend{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div class="panel" id="top">
+  <h1>Дерево пассивных умений <span class="ver">PoE2 1.0</span></h1>
+  <div class="searchrow">
+    <input id="q" type="search" placeholder="Поиск: название или эффект…" autocomplete="off" spellcheck="false">
+    <span id="qcount"></span>
+  </div>
+  <div id="results" class="hidden"></div>
+  <div class="row toggles">
+    <label><input type="checkbox" id="showAsc" checked> Вознесения</label>
+    <label><input type="checkbox" id="focusMode"> Только важное</label>
+    <button class="btn" id="btnLang" title="Язык названий">RU</button>
+  </div>
+  <div class="row">
+    <button class="btn" id="btnFit" title="Показать всё дерево (F)">Всё дерево</button>
+    <button class="btn" id="btnWitch" title="К старту Ведьмы">К Ведьме</button>
+    <button class="btn" id="btnIn" title="Приблизить (+)">+</button>
+    <button class="btn" id="btnOut" title="Отдалить (−)">−</button>
+  </div>
+  <div class="meta" id="meta"></div>
+</div>
+
+<aside class="panel" id="info">
+  <button class="close" id="infoClose" title="Закрыть (Esc)">×</button>
+  <div id="infoBody"></div>
+</aside>
+
+<div id="tip"></div>
+
+<div class="panel" id="legend">
+  <span><i style="background:#131a26;border-color:#3d4a61"></i>малое</span>
+  <span><i style="background:#1c2333;border-color:#d9b25f"></i>нотейбл</span>
+  <span><i style="background:#3a2a12;border-color:#f2a24a"></i>кистоун</span>
+  <span><i style="background:#103026;border-color:#5fe0a0"></i>самоцвет</span>
+  <span><i style="background:#251a3a;border-color:#b489f5"></i>мастерство</span>
+  <span><i style="background:#241c3d;border-color:#c39cf5"></i>вознесение</span>
+  <span><i style="background:#3b2f14;border-color:#f2d488"></i>старт класса</span>
+  <span class="lx">колесо — зум · перетаскивание — сдвиг · клик — подробности · / — поиск</span>
+</div>
+
+<script id="tree-data" type="application/json">__TREE_JSON__</script>
+<script>
+(function(){
+'use strict';
+const DATA = JSON.parse(document.getElementById('tree-data').textContent);
+const N = DATA.nodes, E = DATA.edges;
+const TAU = Math.PI * 2;
+
+const TYPE = {
+  s:   {label:'Малое пассивное умение', r:14, min:1.1, max:22, fill:'#131a26', stroke:'#3d4a61', lw:1.4, label:0,     lc:'#9fb0c8'},
+  a:   {label:'Характеристика',         r:19, min:1.5, max:26, fill:'#1a2333', stroke:'#647896', lw:1.6, label:0,     lc:'#b8c7dd'},
+  n:   {label:'Нотейбл',                r:27, min:2.4, max:36, fill:'#1c2333', stroke:'#d9b25f', lw:2.2, label:0.26,  lc:'#e6cf9a'},
+  k:   {label:'Кистоун',                r:40, min:3.2, max:48, fill:'#3a2a12', stroke:'#f2a24a', lw:2.8, label:0.07,  lc:'#ffbe73'},
+  j:   {label:'Слот самоцвета',         r:24, min:2.2, max:30, fill:'#103026', stroke:'#5fe0a0', lw:2.0, label:0,     lc:'#8fe9bf'},
+  m:   {label:'Мастерство',             r:30, min:2.4, max:36, fill:'#251a3a', stroke:'#b489f5', lw:2.2, label:0.5,   lc:'#cdb2fa'},
+  cs:  {label:'Старт класса',           r:40, min:3.4, max:48, fill:'#3b2f14', stroke:'#f2d488', lw:3.0, label:0.075, lc:'#ffe7a3'},
+  as:  {label:'Старт вознесения',       r:36, min:3.0, max:44, fill:'#33255a', stroke:'#d3b7ff', lw:2.6, label:0.06,  lc:'#e0d0ff'},
+  an:  {label:'Нотейбл вознесения',     r:27, min:2.4, max:36, fill:'#241c3d', stroke:'#c39cf5', lw:2.2, label:0.18,  lc:'#d9c2ff'},
+  asm: {label:'Вознесение',             r:14, min:1.1, max:22, fill:'#1e1830', stroke:'#6d5b9c', lw:1.4, label:0,     lc:'#b9a8e8'},
+  o:   {label:'Выбор вознесения',       r:30, min:2.8, max:38, fill:'#2c1f4a', stroke:'#e3a8ff', lw:2.6, label:0.18,  lc:'#ecc9ff'}
+};
+const LABEL_FONT = '600 12px "Segoe UI", Roboto, sans-serif';
+const LABEL_FONT_SM = '600 11px "Segoe UI", Roboto, sans-serif';
+
+for (const n of N) {
+  n.asc = !!n.a;
+  n._h = ((n.ru || '') + '\n' + (n.en || '') + '\n' + (n.s || []).join('\n')).toLowerCase();
+  n._x = null; n._y = null; n._r = 0; n._lab = false;
+}
+
+// ---------- состояние ----------
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, dpr = 1;
+let cam = {x: 0, y: 0, s: 0.04};
+let showAsc = true, focusMode = false, lang = 'ru';
+let hovered = null, selected = null, matches = [], matchPos = -1;
+
+const $ = id => document.getElementById(id);
+const qEl = $('q'), qCount = $('qcount'), resultsEl = $('results'), tip = $('tip');
+const info = $('info'), infoBody = $('infoBody');
+const showAscEl = $('showAsc'), focusModeEl = $('focusMode'), btnLang = $('btnLang');
+
+const counts = {};
+for (const n of N) counts[n.t] = (counts[n.t] || 0) + 1;
+$('meta').textContent = `Узлов: ${N.length} · нотейблов: ${counts.n || 0} · кистоунов: ${counts.k || 0} · ` +
+  `вознесений: ${counts.as || 0} · мастерств: ${counts.m || 0}. Названия — русский клиент, ` +
+  `тексты эффектов — английские (оригинал из игры).`;
+
+function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
+function primaryName(n){ return lang === 'ru' ? (n.ru || n.en) : (n.en || n.ru); }
+function secondName(n){ const p = primaryName(n); const o = lang === 'ru' ? n.en : n.ru; return (o && o !== p) ? o : ''; }
+
+// ---------- размеры ----------
+function resize(){
+  W = window.innerWidth; H = window.innerHeight;
+  dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  render();
+}
+window.addEventListener('resize', resize);
+
+// ---------- отрисовка ----------
+function render(){
+  if (!W) return;
+  const s = cam.s, hw = W / 2, hh = H / 2;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#080b11';
+  ctx.fillRect(0, 0, W, H);
+
+  // --- рёбра ---
+  ctx.lineCap = 'round';
+  const lw = clamp(7 * s, 0.75, 3.2);
+  for (const e of E) {
+    const a = N[e[0]], b = N[e[1]];
+    if (!showAsc && (a.asc || b.asc)) continue;
+    const ax = (a.x - cam.x) * s + hw, ay = (a.y - cam.y) * s + hh;
+    const bx = (b.x - cam.x) * s + hw, by = (b.y - cam.y) * s + hh;
+    const m = 500;
+    if ((ax < -m && bx < -m) || (ax > W + m && bx > W + m) ||
+        (ay < -m && by < -m) || (ay > H + m && by > H + m)) continue;
+    const ascEdge = a.asc && b.asc;
+    ctx.strokeStyle = ascEdge ? '#2b2342' : '#222b3c';
+    ctx.globalAlpha = focusMode ? 0.55 : 1;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    if (e.length === 4) {
+      const cx = (e[2] - cam.x) * s + hw, cy = (e[3] - cam.y) * s + hh;
+      const r = Math.hypot(ax - cx, ay - cy);
+      if (r > 0.01 && r < 1e7) {
+        const a1 = Math.atan2(ay - cy, ax - cx), a2 = Math.atan2(by - cy, bx - cx);
+        let da = a2 - a1;
+        while (da > Math.PI) da -= TAU;
+        while (da < -Math.PI) da += TAU;
+        ctx.arc(cx, cy, r, a1, a1 + da, da < 0);
+      } else { ctx.moveTo(ax, ay); ctx.lineTo(bx, by); }
+    } else {
+      ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // --- узлы ---
+  for (const n of N) {
+    if (!showAsc && n.asc) { n._x = null; continue; }
+    const x = (n.x - cam.x) * s + hw, y = (n.y - cam.y) * s + hh;
+    if (x < -50 || x > W + 50 || y < -50 || y > H + 50) { n._x = null; continue; }
+    const T = TYPE[n.t] || TYPE.s;
+    const r = Math.min(Math.max(T.r * s, T.min), T.max);
+    n._x = x; n._y = y; n._r = r;
+    const dim = focusMode && (n.t === 's' || n.t === 'a' || n.t === 'asm');
+    ctx.globalAlpha = dim ? 0.16 : 1;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.fillStyle = T.fill; ctx.fill();
+    ctx.lineWidth = r > 3 ? T.lw : 1;
+    ctx.strokeStyle = T.stroke; ctx.stroke();
+    if (n.t === 'k' && r > 4) {
+      ctx.beginPath(); ctx.arc(x, y, r * 0.55, 0, TAU);
+      ctx.lineWidth = 1.6; ctx.strokeStyle = '#ffcf8a'; ctx.stroke();
+    } else if (n.t === 'cs' && r > 4) {
+      ctx.beginPath(); ctx.arc(x, y, r * 0.52, 0, TAU);
+      ctx.lineWidth = 1.8; ctx.strokeStyle = '#fff0c2'; ctx.stroke();
+    } else if (n.t === 'j' && r > 4) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4);
+      const d = r * 0.52;
+      ctx.strokeRect(-d, -d, d * 2, d * 2);
+      ctx.lineWidth = 1.3; ctx.strokeStyle = '#8ff0c4'; ctx.restore();
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // --- подписи ---
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.lineJoin = 'round';
+  for (const n of N) {
+    n._lab = false;
+    if (n._x == null) continue;
+    const T = TYPE[n.t] || TYPE.s;
+    if (T.label === 0) continue;
+    if (T.label > 0 && s < T.label) continue;
+    if (focusMode && (n.t === 's' || n.t === 'a' || n.t === 'asm') && n !== hovered && n !== selected) continue;
+    if (n._x < -120 || n._x > W + 120 || n._y < -30 || n._y > H + 30) continue;
+    drawLabel(n, T.lc, n.t === 'cs' || n.t === 'as' ? '700 13px "Segoe UI", Roboto, sans-serif' : (n.t === 'm' ? LABEL_FONT_SM : LABEL_FONT));
+  }
+
+  // --- совпадения поиска ---
+  if (matches.length) {
+    const many = matches.length > 40;
+    for (const n of matches) {
+      if (n._x == null) continue;
+      ctx.beginPath(); ctx.arc(n._x, n._y, n._r + 4, 0, TAU);
+      ctx.lineWidth = 2.2; ctx.strokeStyle = '#ffd84a'; ctx.stroke();
+      if (!many && !n._lab) drawLabel(n, '#ffe27a');
+    }
+  }
+
+  // --- выбранный / наведённый ---
+  if (selected && selected._x != null) {
+    ctx.beginPath(); ctx.arc(selected._x, selected._y, selected._r + 6, 0, TAU);
+    ctx.lineWidth = 2.4; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+    if (!selected._lab && (!matches.includes(selected) || matches.length > 40)) drawLabel(selected, '#ffffff');
+  }
+  if (hovered && hovered._x != null && hovered !== selected) {
+    ctx.beginPath(); ctx.arc(hovered._x, hovered._y, hovered._r + 3.5, 0, TAU);
+    ctx.lineWidth = 1.8; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke();
+    if (!hovered._lab && !matches.includes(hovered)) drawLabel(hovered, '#ffffff');
+  }
+
+  // --- легенда стартов классов, когда дерево показано целиком ---
+  if (s < 0.075) {
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.font = '600 11px "Segoe UI", Roboto, sans-serif';
+    for (const n of N) {
+      if (n.t !== 'cs' || n._x == null) continue;
+      const ang = Math.atan2(n.y - cam.y, n.x - cam.x);
+      const lx = n._x + Math.cos(ang) * 48, ly = n._y + Math.sin(ang) * 34;
+      const text = primaryName(n).split(' / ')[0];
+      ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(8,11,17,.92)';
+      ctx.strokeText(text, lx, ly - 6);
+      ctx.fillStyle = '#ffe7a3';
+      ctx.fillText(text, lx, ly - 6);
+    }
+  }
+}
+
+function drawLabel(n, color, font){
+  const text = primaryName(n);
+  if (!text) return;
+  ctx.font = font || LABEL_FONT;
+  ctx.lineWidth = 3.6; ctx.strokeStyle = 'rgba(8,11,17,.92)';
+  ctx.strokeText(text, n._x, n._y + n._r + 4);
+  ctx.fillStyle = color;
+  ctx.fillText(text, n._x, n._y + n._r + 4);
+  n._lab = true;
+}
+
+// ---------- камера ----------
+function fitAll(){
+  let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
+  for (const n of N) {
+    if (!showAsc && n.asc) continue;
+    if (n.x < minx) minx = n.x; if (n.x > maxx) maxx = n.x;
+    if (n.y < miny) miny = n.y; if (n.y > maxy) maxy = n.y;
+  }
+  const padX = Math.min(360, W * 0.25), padY = 30;
+  const bw = maxx - minx + 160, bh = maxy - miny + 160;
+  cam.s = clamp(Math.min((W - padX * 2) / bw, (H - padY * 2) / bh), 0.02, 4);
+  cam.x = (minx + maxx) / 2; cam.y = (miny + maxy) / 2;
+  render();
+}
+function zoomAt(sx, sy, factor){
+  const wx = (sx - W / 2) / cam.s + cam.x, wy = (sy - H / 2) / cam.s + cam.y;
+  cam.s = clamp(cam.s * factor, 0.02, 4);
+  cam.x = wx - (sx - W / 2) / cam.s;
+  cam.y = wy - (sy - H / 2) / cam.s;
+  render();
+}
+function focusNode(n, sc){
+  if (n.asc && !showAsc) { showAsc = true; showAscEl.checked = true; }
+  cam.x = n.x; cam.y = n.y;
+  if (sc) cam.s = sc; else cam.s = Math.max(cam.s, 0.55);
+  render();
+}
+
+// ---------- попадание ----------
+function hitTest(sx, sy){
+  let best = null, bs = Infinity;
+  for (const n of N) {
+    if (n._x == null) continue;
+    const dx = n._x - sx, dy = n._y - sy;
+    const d = Math.sqrt(dx * dx + dy * dy);
+    const rr = n._r + 3;
+    if (d > Math.max(rr, 10)) continue;
+    const score = d - rr;
+    if (score < bs) { bs = score; best = n; }
+  }
+  return best;
+}
+
+// ---------- карточка узла ----------
+function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function typeLabel(n){
+  const T = TYPE[n.t] || TYPE.s;
+  let s = T.label;
+  if (n.asc && n.an && n.t !== 'as') s += ' · ' + n.an;
+  return s;
+}
+function statsHTML(n){
+  const st = n.s || [];
+  if (st.length) {
+    return '<ul class="slist">' + st.map(l => {
+      const bul = /^[•\-*]/.test(l);
+      return `<li class="${bul ? 'bul' : ''}">${esc(l.replace(/^[•\-*]\s*/, ''))}</li>`;
+    }).join('') + '</ul>';
+  }
+  if (n.t === 'j') return '<ul class="slist"><li>Сюда вставляется самоцвет.</li></ul>';
+  if (n.t === 'cs') return `<ul class="slist"><li>Старт класса: ${esc(n.c || '')}</li></ul>`;
+  if (n.t === 'as') return `<ul class="slist"><li>Старт вознесения: ${esc(n.an || n.en || '')}</li></ul>`;
+  if (n.t === 'm') return '<ul class="slist"><li class="note">Текст эффекта этого узла мастерства в экспорте отсутствует.</li></ul>';
+  if (n.t === 's' || n.t === 'a') return `<ul class="slist"><li>${esc(primaryName(n))}</li></ul>`;
+  return '';
+}
+function cardHTML(n){
+  const p = primaryName(n), s2 = secondName(n);
+  let cls = 'badge';
+  if (n.asc) cls += ' asc'; else if (n.t === 'k') cls += ' key'; else if (n.t === 'n' || n.t === 'o') cls += ' not';
+  let h = `<div class="${cls}">${esc(typeLabel(n))}</div>`;
+  h += `<div class="name">${esc(p)}</div>`;
+  if (s2) h += `<div class="name-en">${esc(s2)}</div>`;
+  h += statsHTML(n);
+  if (n.c && n.t !== 'cs') h += `<div class="name-en">Старт: ${esc(n.c)}</div>`;
+  if (n.f) h += `<div class="flav">${esc(n.f)}</div>`;
+  if (n.fr) h += `<div class="name-en">Даёт бесплатные очки умений при выделении.</div>`;
+  return h;
+}
+function showTip(n, cx, cy){
+  if (!n) { tip.classList.remove('show'); tip._n = null; return; }
+  if (tip._n !== n || tip._lang !== lang) {
+    tip.innerHTML = cardHTML(n);
+    tip._n = n; tip._lang = lang;
+  }
+  tip.classList.add('show');
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = cx + 18, y = cy + 16;
+  if (x + tw > W - 8) x = cx - tw - 14;
+  if (y + th > H - 8) y = Math.max(8, cy - th - 12);
+  if (x < 8) x = 8;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+function hideTip(){ tip.classList.remove('show'); tip._n = null; }
+
+function updateInfo(){
+  if (!selected) { info.classList.remove('open'); infoBody.innerHTML = ''; return; }
+  infoBody.innerHTML = cardHTML(selected);
+  info.classList.add('open');
+}
+
+// ---------- события мыши ----------
+let drag = null;
+cv.addEventListener('pointerdown', e => {
+  if (e.button !== 0 && e.pointerType === 'mouse') return;
+  drag = {x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false, id: e.pointerId};
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  cv.classList.add('drag');
+});
+cv.addEventListener('pointermove', e => {
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; hideTip(); hovered = null; }
+    if (drag.moved) {
+      cam.x = drag.cx - dx / cam.s;
+      cam.y = drag.cy - dy / cam.s;
+      render();
+    }
+    return;
+  }
+  const n = hitTest(e.clientX, e.clientY);
+  if (n !== hovered) { hovered = n; render(); }
+  if (n) showTip(n, e.clientX, e.clientY); else hideTip();
+  cv.style.cursor = n ? 'pointer' : '';
+});
+function endDrag(e){
+  if (!drag) return;
+  const wasMoved = drag.moved;
+  drag = null; cv.classList.remove('drag');
+  try { cv.releasePointerCapture(e.pointerId); } catch (_) {}
+  if (!wasMoved) {
+    const n = hitTest(e.clientX, e.clientY);
+    selected = n || null;
+    updateInfo();
+    render();
+    if (n && e.pointerType !== 'mouse') { hovered = n; showTip(n, e.clientX, e.clientY); }
+  }
+}
+cv.addEventListener('pointerup', endDrag);
+cv.addEventListener('pointercancel', () => { drag = null; cv.classList.remove('drag'); });
+cv.addEventListener('pointerleave', () => { if (!drag) { if (hovered) { hovered = null; render(); } hideTip(); } });
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+  zoomAt(e.clientX, e.clientY, Math.exp(-dy * 0.0013));
+}, {passive: false});
+cv.addEventListener('dblclick', e => {
+  zoomAt(e.clientX, e.clientY, 1.8);
+});
+
+// ---------- поиск ----------
+function runSearch(){
+  const v = qEl.value.trim().toLowerCase();
+  if (!v) { matches = []; matchPos = -1; qCount.textContent = ''; resultsEl.classList.add('hidden'); render(); return; }
+  const words = v.split(/\s+/);
+  matches = N.filter(n => words.every(w => n._h.includes(w)));
+  matchPos = -1;
+  qCount.textContent = matches.length ? matches.length + ' найд.' : 'нет';
+  if (matches.length) {
+    const top = matches.slice(0, 12);
+    resultsEl.innerHTML = top.map((n, i) => {
+      const sub = [typeLabel(n)];
+      const sn = secondName(n);
+      if (sn) sub.push(sn);
+      return `<div class="res" data-i="${i}"><div class="rn">${esc(primaryName(n))}</div><div class="rt">${esc(sub.join(' · '))}</div></div>`;
+    }).join('');
+    resultsEl.classList.remove('hidden');
+  } else {
+    resultsEl.innerHTML = '<div class="res"><div class="rt">Ничего не нашлось</div></div>';
+    resultsEl.classList.remove('hidden');
+  }
+  render();
+}
+function pickMatch(n){ selected = n; focusNode(n); updateInfo(); hideTip(); }
+qEl.addEventListener('input', runSearch);
+qEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    if (!matches.length) return;
+    matchPos = (matchPos + 1) % matches.length;
+    pickMatch(matches[matchPos]);
+  } else if (e.key === 'Escape') {
+    qEl.value = ''; runSearch(); qEl.blur();
+  }
+});
+resultsEl.addEventListener('mousedown', e => {
+  const el = e.target.closest('.res'); if (!el || el.dataset.i == null) return;
+  e.preventDefault();
+  const n = matches[+el.dataset.i]; if (n) pickMatch(n);
+});
+qEl.addEventListener('blur', () => { setTimeout(() => resultsEl.classList.add('hidden'), 120); });
+qEl.addEventListener('focus', () => { if (qEl.value.trim() && matches.length) resultsEl.classList.remove('hidden'); });
+
+// ---------- кнопки и переключатели ----------
+showAscEl.addEventListener('change', () => { showAsc = showAscEl.checked; render(); });
+focusModeEl.addEventListener('change', () => { focusMode = focusModeEl.checked; render(); });
+btnLang.addEventListener('click', () => {
+  lang = lang === 'ru' ? 'en' : 'ru';
+  btnLang.textContent = lang.toUpperCase();
+  tip._n = null;
+  if (selected) updateInfo();
+  render();
+});
+$('btnFit').addEventListener('click', fitAll);
+$('btnWitch').addEventListener('click', () => {
+  const w = N[DATA.witch]; if (!w) return;
+  selected = w; cam.x = w.x; cam.y = w.y; cam.s = 0.5; updateInfo(); render();
+});
+$('btnIn').addEventListener('click', () => zoomAt(W / 2, H / 2, 1.4));
+$('btnOut').addEventListener('click', () => zoomAt(W / 2, H / 2, 1 / 1.4));
+$('infoClose').addEventListener('click', () => { selected = null; updateInfo(); render(); });
+
+window.addEventListener('keydown', e => {
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (tag === 'INPUT') return;
+  if (e.key === '/' || e.key === 'k' || e.key === 'к') { e.preventDefault(); qEl.focus(); qEl.select(); }
+  else if (e.key === 'Escape') { if (selected) { selected = null; updateInfo(); render(); } }
+  else if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') { fitAll(); }
+  else if (e.key === '+' || e.key === '=') { zoomAt(W / 2, H / 2, 1.4); }
+  else if (e.key === '-' || e.key === '_') { zoomAt(W / 2, H / 2, 1 / 1.4); }
+});
+
+// ---------- старт ----------
+resize();
+fitAll();
+})();
+</script>
+</body>
+</html>
