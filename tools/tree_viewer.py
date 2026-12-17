@@ -8,13 +8,12 @@ grindinggear/poe2-skilltree-export (data.json), русские названия 
   * всё основное дерево (оно общее для всех классов);
   * только три ветки вознесений Ведьмы: Инферналист, Маг крови, Лич.
 
-Поверх дерева размечен путь персонажа «УлыбкаНаша» (снимок character.md на 15.12):
-  * allocated — что уже взято (11 узлов, уровень 13);
-  * stage 2   — «Новичок»: следующие 11 очков, примерно до 24 уровня;
-  * stage 4   — «Продвинутый»: 19 очков, до ~43 уровня;
-  * stage 5   — «Весь план»: оставшиеся 40 очков, до ~83 уровня;
-  * stage 3   — вознесение «Лич»: Мистическое усиление -> Бездушная форма -> Вечная жизнь.
-Пути считаются по графу дерева (без узлов мастерства) от уже вложенных узлов.
+Поверх дерева размечен путь прокачки по этапам (81 шаг, 81 очко):
+  * stage 1 — «Новичок»: шаги 1–14, уровни 1–16 (ветки урона и щита, скорость, порог);
+  * stage 2 — «Продвинутый»: шаги 15–41, уровни 17–43 (хаос, ЭЩ, мана, длительность, чары);
+  * stage 3 — вознесение «Лич»: Мистическое усиление -> Бездушная форма -> Вечная жизнь;
+  * stage 4 — «Весь план»: шаги 42–81, уровни 44–83 (проклятия, Шёпот рока и остальное).
+Маршрут посчитан по графу дерева (узлы мастерства как транзит не используются).
 
     python tools/tree_viewer.py
     python tools/tree_viewer.py --tree data/tree.json --db ../data/poe2.sqlite --out index.html
@@ -36,31 +35,27 @@ DB_CANDIDATES = [ROOT / "data" / "poe2.sqlite", ROOT.parent / "data" / "poe2.sql
 WITCH_START = "54447"
 WITCH_ASC = ("Witch1", "Witch2", "Witch3")
 
-# Дерево для уровней: 1 — окрестность старта, 2 — маршрут «Новичка».
-DEPTH_NOW = 7
-DEPTH_NOVICE = 11
+# Дерево для первого этапа: окрестность старта Ведьмы.
+DEPTH_START = 7
 
-# Вложено у персонажа «УлыбкаНаша» (character.md, 15.12.2026, 13 уровень):
-# ветка урона 5 очков, ветка щита 5 очков и «Скорость сотворения чар».
-ALLOCATED = [
+# Порядок шагов плана по этапам (маршрут по графу от старта Ведьмы).
+STAGE_NOVICE = [
     "4739",
     "18845",
     "1755",
     "41965",
-    "51184",
-    "29502",
+    "51184",  # Урон от чар: 4 малых -> Необузданная мощь
     "44871",
     "30346",
     "34006",
     "15408",
-    "2254",
-]
-
-# Порядок шагов плана (посчитан по графу от ALLOCATED, см. docstring).
-STAGE_NOVICE = [
-    "36302",  # Привычные знаки
+    "2254",  # ЭЩ: 2 x +10, 2 x +15% -> Чистая энергия
+    "29502",
+    "36302",  # Скорость сотворения чар -> Привычные знаки
     "14666",
-    "9642",  # Подавляющий щит
+    "9642",  # Порог оглушения -> Подавляющий щит
+]
+STAGE_ADVANCED = [
     "47555",
     "53697",
     "3041",
@@ -69,8 +64,6 @@ STAGE_NOVICE = [
     "52454",
     "46604",
     "2138",  # Впасть в безумие
-]
-STAGE_ADVANCED = [
     "4748",
     "17973",  # Скорая перезарядка
     "517",
@@ -134,7 +127,7 @@ STAGE_MASTER = [
     "1823",  # Освящённая корона
 ]
 # этап -> список узлов в порядке шагов
-STAGES = [(2, STAGE_NOVICE), (4, STAGE_ADVANCED), (5, STAGE_MASTER)]
+STAGES = [(1, STAGE_NOVICE), (2, STAGE_ADVANCED), (4, STAGE_MASTER)]
 
 # План вознесения «Лич»: Мистическое усиление -> Бездушная форма -> Вечная жизнь
 LICH_PLAN = {"58932": 1, "33570": 2, "28431": 3}
@@ -311,7 +304,6 @@ def main():
                 depth[nb] = depth[cur] + 1
                 queue.append(nb)
 
-    allocated = set(ALLOCATED)
     plan = {}  # id -> (stage, step)
     step = 0
     for stage, items in STAGES:
@@ -319,9 +311,7 @@ def main():
             step += 1
             plan[nid] = (stage, step)
 
-    missing = [
-        i for i in list(allocated) + list(plan) + list(LICH_PLAN) if i not in idx
-    ]
+    missing = [i for i in list(plan) + list(LICH_PLAN) if i not in idx]
     if missing:
         raise SystemExit(f"нет узлов в экспорте дерева: {missing}")
 
@@ -362,8 +352,6 @@ def main():
             node["c"] = start_classes[k]
         if k in depth:
             node["d"] = depth[k]
-        if k in allocated:
-            node["al"] = 1
         if k in plan:
             node["st"], node["step"] = plan[k]
         if k in LICH_PLAN:
@@ -419,9 +407,7 @@ def main():
     data = {
         "nodes": nodes,
         "edges": edges,
-        "witch": idx.get(WITCH_START),
-        "d1": DEPTH_NOW,
-        "d2": DEPTH_NOVICE,
+        "d1": DEPTH_START,
     }
 
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
@@ -438,7 +424,7 @@ def main():
         f"{args.out}: {len(nodes)} узлов, {len(edges)} связей, {len(out) / 1024:.0f} КБ"
     )
     print(
-        f"взято: {len(allocated)}, план: {len(plan)} шагов "
+        f"план: {len(plan)} шагов "
         f"(новичок {len(STAGE_NOVICE)}, продвинутый {len(STAGE_ADVANCED)}, "
         f"весь план {len(STAGE_MASTER)}), вознесение: {len(LICH_PLAN)}"
     )

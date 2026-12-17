@@ -80,6 +80,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
 .alias{font-size:12px;color:#e6cf9a;margin:-6px 0 10px;font-style:italic}
 .plan-line{font-size:12px;font-weight:600;margin:0 0 8px;line-height:1.3;color:var(--yellow)}
 .plan-line.ok{color:var(--green)}
+.plan-line.dim2{color:var(--fg2);font-weight:500}
 .slist{margin:0 0 10px;padding:0;list-style:none}
 .slist li{position:relative;padding:4px 0 4px 12px;font-size:13px;line-height:1.4;color:#cfe0f5;border-left:2px solid #3a4c68;margin-bottom:3px}
 .slist li.bul{padding-left:22px;border-left-color:transparent}
@@ -116,13 +117,12 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
 
 <div class="panel" id="top">
   <h1>План прокачки Ведьмы <span class="ver">PoE2 1.0</span></h1>
-  <div id="who">Билд «Похищение сущности + Инфекция» · персонаж «УлыбкаНаша»</div>
+  <div id="who">Билд «Похищение сущности + Инфекция» · путь прокачки по уровням</div>
   <div class="levels">
-    <button class="lv" data-lv="1"><b>1</b><span><strong>Сейчас</strong><em>ур. 13 · 11 очков</em></span></button>
-    <button class="lv" data-lv="2"><b>2</b><span><strong>Новичок</strong><em>до ур. 24 · +11</em></span></button>
+    <button class="lv" data-lv="1"><b>1</b><span><strong>Новичок</strong><em>ур. 1–16 · 14 очков</em></span></button>
+    <button class="lv" data-lv="2"><b>2</b><span><strong>Продвинутый</strong><em>ур. 17–43 · +27</em></span></button>
     <button class="lv" data-lv="3"><b>3</b><span><strong>Вознесение</strong><em>Лич · Act 2</em></span></button>
-    <button class="lv" data-lv="4"><b>4</b><span><strong>Продвинутый</strong><em>до ур. 43 · +19</em></span></button>
-    <button class="lv wide" data-lv="5"><b>5</b><span><strong>Весь план и всё дерево</strong><em>до ур. ~83 · +40 очков</em></span></button>
+    <button class="lv" data-lv="4"><b>4</b><span><strong>Весь план</strong><em>ур. 44–83 · +40</em></span></button>
   </div>
   <div id="intro"></div>
   <div class="searchrow">
@@ -146,7 +146,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
 <div id="tip"></div>
 
 <div class="panel" id="legend">
-  <span data-k="done"><i class="lg lg-ok">✓</i>взято</span>
+  <span data-k="done"><i class="lg lg-ok">✓</i>пройдено по плану</span>
   <span data-k="plan"><i class="lg lg-plan">1</i>следующие очки по порядку</span>
   <span data-k="lich"><i class="lg lg-ok">1</i>план Лича</span>
   <span data-k="s"><i class="dot" style="background:#131a26;border-color:#3d4a61"></i>малое</span>
@@ -166,7 +166,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
 'use strict';
 const DATA = JSON.parse(document.getElementById('tree-data').textContent);
 const N = DATA.nodes, E = DATA.edges;
-const D1 = DATA.d1, D2 = DATA.d2;
+const D1 = DATA.d1;
 const TAU = Math.PI * 2;
 
 const TYPE = {
@@ -185,7 +185,7 @@ const TYPE = {
 const LABEL_FONT = '600 12px "Segoe UI", Roboto, sans-serif';
 const LABEL_FONT_SM = '600 11px "Segoe UI", Roboto, sans-serif';
 const BIG_FONT = '700 13px "Segoe UI", Roboto, sans-serif';
-const STAGE_NAME = {2: 'Новичок', 4: 'Продвинутый', 5: 'Весь план'};
+const STAGE_NAME = {1: 'Новичок', 2: 'Продвинутый', 4: 'Весь план'};
 
 for (const n of N) {
   n.asc = !!n.a;
@@ -196,11 +196,10 @@ for (const n of N) {
 function inLevel(n, lv) {
   if (lv === 3) return n.asc;
   if (n.asc) return false;
-  if (lv === 4 || lv === 5) return true;
-  if (lv === 1) return n.d != null && n.d <= D1;
-  return n.d != null && n.d <= D2;
+  if (lv === 2 || lv === 4) return true;
+  return n.d != null && n.d <= D1;
 }
-for (let lv = 1; lv <= 5; lv++) for (const n of N) n['_l' + lv] = inLevel(n, lv);
+for (let lv = 1; lv <= 4; lv++) for (const n of N) n['_l' + lv] = inLevel(n, lv);
 
 // ---------- состояние ----------
 const cv = document.getElementById('cv');
@@ -219,8 +218,8 @@ const introEl = $('intro'), btnLang = $('btnLang');
 function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
 function primaryName(n){ return lang === 'ru' ? (n.ru || n.en) : (n.en || n.ru); }
 function secondName(n){ const p = primaryName(n); const o = lang === 'ru' ? n.en : n.ru; return (o && o !== p) ? o : ''; }
-function isDone(n){ return !!n.al || (n.st != null && n.st < level); }
-function isPlanNow(n){ return n.st != null && (n.st === level || (level === 1 && n.st === 2)); }
+function isDone(n){ return n.st != null && n.st < level; }
+function isPlanNow(n){ return n.st != null && n.st === level; }
 function lichPlan(n){ return level === 3 && !!n.p; }
 function hasMarker(n){ return isDone(n) || isPlanNow(n) || lichPlan(n); }
 
@@ -236,24 +235,26 @@ function viewCenter(){
 // ---------- вступления этапов ----------
 function introHTML(lv){
   if (lv === 1) return `
-    <p><b>Персонаж:</b> «УлыбкаНаша», Ведьма, 13 уровень, Act 1. Вложено 11 узлов, свободных очков 0 (снимок 15 декабря).</p>
-    <p><b>Уже взято</b> (зелёные галочки):</p>
-    <ul>
-      <li><b>Урон, 5 очков:</b> 4 малых «Урон от чар и приспешников» (10/10/8/8%) и нотейбл <b>«Необузданная мощь»</b> (в игре — «Массовое разрушение»): урон от чар, +10 Инт.</li>
-      <li><b>Щит, 5 очков:</b> 2 × «+10 к ЭЩ», 2 × «+15% к ЭЩ» и нотейбл <b>«Чистая энергия»</b> (+30% ЭЩ, +10 Инт).</li>
-      <li><b>«Скорость сотворения чар»</b> (+3%) — шаг к «Привычным знакам».</li>
-    </ul>
-    <p>Для билда «Похищение сущности + Инфекция» это правильный старт. Скиллы: Инфекция 5, Похищение сущности 5, Костяная клетка 4.</p>
-    <p><span class="y"><b>Жёлтые цифры</b></span> — следующие очки: шаг 1 «Привычные знаки» (1 очко), шаги 2–3 «Подавляющий щит» (2 очка).</p>
+    <p><b>Новичок: 14 первых очков</b> (примерно до 16 уровня). <span class="y">Жёлтые цифры</span> на карте — порядок, в котором тратить очки: одно очко за уровень плюс награды за квесты.</p>
+    <ol>
+      <li><b>Шаги 1–5 — ветка урона:</b> 4 малых «Урон от чар и приспешников» (10/10/8/8%) и нотейбл <b>«Необузданная мощь»</b> (в игре — «Массовое разрушение»): урон от чар, +10 Инт.</li>
+      <li><b>Шаги 6–10 — ветка щита:</b> два «+10 к ЭЩ», два «+15% к ЭЩ» и нотейбл <b>«Чистая энергия»</b> (+30% ЭЩ, +10 Инт).</li>
+      <li><b>Шаги 11–12 — скорость:</b> «Скорость сотворения чар» (+3%) и нотейбл <b>«Привычные знаки»</b> (+8% скорости сотворения).</li>
+      <li><b>Шаги 13–14 — порог:</b> «Порог оглушения…» и нотейбл <b>«Подавляющий щит»</b> (+28% ЭЩ, 12% ЭЩ идёт в порог оглушения).</li>
+    </ol>
+    <p>К ~16 уровню будет 14 очков: +55% урона от чар, +30% ЭЩ, +20 Инт, скорость сотворения и порог оглушения. Для билда «Похищение сущности + Инфекция» это правильный старт.</p>
     <p class="src">База 1.0.0.2 и русский клиент; если цифры в игре отличаются — верь игре.</p>`;
   if (lv === 2) return `
-    <p><b>Новичок: следующие 11 очков</b> (примерно до 24 уровня). <span class="g">Зелёное</span> — уже взято, <span class="y">жёлтые цифры</span> — порядок, в котором тратить новые очки. Одно очко за уровень плюс награды за квесты.</p>
-    <ol>
-      <li><b>Шаг 1 — «Привычные знаки»</b> (+8% скорости сотворения): один шаг от взятой «Скорости сотворения чар». Бери, как только появится очко.</li>
-      <li><b>Шаги 2–3 — «Подавляющий щит»</b> (+28% ЭЩ, 12% ЭЩ идёт в порог оглушения): от «Чистой энергии» вниз-вправо через «Порог оглушения…».</li>
-      <li><b>Шаги 4–11 — «Впасть в безумие»</b> (+29% урона хаоса, +20% броня/уклонение/ЭЩ): 3 «Характеристики», 4 «Урона хаосом» и нотейбл. Это главный урон билда — копи на него.</li>
-    </ol>
-    <p>Итого к ~24 уровню: 22 очка. Не хватает Интеллекта под камень или маны — «Характеристику» по пути можно взять раньше.</p>`;
+    <p><b>Продвинутый: следующие 27 очков</b> (примерно с 17 до 43 уровня). <span class="g">Зелёные галочки</span> — пройденное на этапе «Новичок», <span class="y">жёлтые цифры</span> — шаги 15–41.</p>
+    <ul>
+      <li><b>Шаги 15–22 — «Впасть в безумие»</b> (+29% урона хаоса, +20% броня/уклонение/ЭЩ): 3 «Характеристики», 4 «Урона хаосом» и нотейбл. Главный урон билда — копи на него.</li>
+      <li><b>Шаги 23–24 — «Скорая перезарядка»</b>: +12% к скорости и старту восстановления ЭЩ.</li>
+      <li><b>Шаги 25–26 — «Благословение маны»</b>: +20 маны и +20% к её регену.</li>
+      <li><b>Шаги 27–31 — «Слияние»</b>: +40% к максимуму ЭЩ ценой −10% маны.</li>
+      <li><b>Шаги 32–36 — «Неизбывный ужас»</b>: +29% урона хаоса и +15% длительности — сильнее и Инфекция, и Похищение сущности.</li>
+      <li><b>Шаги 37–41 — «Могучее заклинание»</b>: +30% урона от чар, −5% скорости сотворения.</li>
+    </ul>
+    <p>Примерно на 25 уровне, после Испытания Сехем в Act 2, выбирается вознесение — это следующий этап. Не хватает Интеллекта под камень или маны — «Характеристику» по пути можно взять раньше.</p>`;
   if (lv === 3) return `
     <p><b>Вознесение — это подкласс.</b> Его выбирают один раз в Act 2, после Испытания Сехем (примерно 25 уровень). Оно даёт отдельную маленькую ветку из 8 очков.</p>
     <p>У Ведьмы три варианта:</p>
@@ -265,29 +266,19 @@ function introHTML(lv){
     <p><b>Твой выбор — Лич.</b> Зелёные цифры на карте: 1 «Мистическое усиление» → 2 «Бездушная форма» → 3 «Вечная жизнь». Остальные 5 очков ветки доберёшь по ходу Act 2–3.</p>
     <p class="dim">В данных игры есть ещё «Лич Бездны», но отдельной ветки в экспорте у него нет.</p>
     <p>Приблизь колесом, чтобы прочитать остальные узлы (всего 60 узлов трёх веток).</p>`;
-  if (lv === 4) return `
-    <p><b>Продвинутый: следующие 19 очков</b> (примерно до 43 уровня). <span class="g">Зелёные галочки</span> — то, что уже будет взято (сейчас + «Новичок»). <span class="y">Жёлтые цифры</span> продолжают нумерацию: шаги 12–30.</p>
-    <ul>
-      <li><b>Шаги 12–13 — «Скорая перезарядка»</b>: +12% к скорости и старту восстановления ЭЩ.</li>
-      <li><b>Шаги 14–15 — «Благословение маны»</b>: +20 маны и +20% к её регену.</li>
-      <li><b>Шаги 16–20 — «Слияние»</b>: +40% к максимуму ЭЩ ценой −10% маны.</li>
-      <li><b>Шаги 21–25 — «Неизбывный ужас»</b>: +29% урона хаоса и +15% длительности — сильнее и Инфекция, и Похищение сущности.</li>
-      <li><b>Шаги 26–30 — «Могучее заклинание»</b>: +30% урона от чар, −5% скорости сотворения.</li>
-    </ul>
-    <p>К ~43 уровню будет 41 очко. Это середина кампании: щит, мана, урон хаоса и урон от чар.</p>`;
   return `
-    <p><b>Весь план целиком: ещё 40 очков</b> (шаги 31–70, ориентировочно до ~83 уровня). <span class="g">Зелёное</span> — весь пройденный путь, <span class="y">жёлтые цифры</span> — что брать дальше.</p>
+    <p><b>Весь план целиком: ещё 40 очков</b> (шаги 42–81, ориентировочно до ~83 уровня). <span class="g">Зелёное</span> — пройденный путь, <span class="y">жёлтые цифры</span> — что брать дальше.</p>
     <ul>
-      <li><b>Шаги 31–35 — «Зона контроля»</b>: проклятия шире и сильнее, проклятые враги замедляются.</li>
-      <li><b>Шаги 36–41 — «Впасть в одержимость»</b>: +10% скорости сотворения и +13% к сопротивлению хаосу.</li>
-      <li><b>Шаги 42–49 — «Шёпот рока»</b> (кистоун): можно повесить второе проклятие — Отчаяние и Путы времени вместе.</li>
-      <li><b>Шаги 50–55 — «Вливание сущности»</b>: +12% к старту регена ЭЩ и +12 Инт.</li>
-      <li><b>Шаги 56–61 — «Крепкий барьер»</b>: +40% ЭЩ, но 5% урона проходит мимо щита.</li>
-      <li><b>Шаги 62–65 — «Пустота»</b>: +29% хаоса, проклятые враги получают −3% к сопротивлению хаосу.</li>
-      <li><b>Шаги 66–69 — «Расцвет души»</b>: щит начинает восстанавливаться ещё быстрее.</li>
-      <li><b>Шаг 70 — «Освящённая корона»</b>: +70% ЭЩ со шлема.</li>
+      <li><b>Шаги 42–46 — «Зона контроля»</b>: проклятия шире и сильнее, проклятые враги замедляются.</li>
+      <li><b>Шаги 47–52 — «Впасть в одержимость»</b>: +10% скорости сотворения и +13% к сопротивлению хаосу.</li>
+      <li><b>Шаги 53–60 — «Шёпот рока»</b> (кистоун): можно повесить второе проклятие — Отчаяние и Путы времени вместе.</li>
+      <li><b>Шаги 61–66 — «Вливание сущности»</b>: +12% к старту регена ЭЩ и +12 Инт.</li>
+      <li><b>Шаги 67–72 — «Крепкий барьер»</b>: +40% ЭЩ, но 5% урона проходит мимо щита.</li>
+      <li><b>Шаги 73–76 — «Пустота»</b>: +29% хаоса, проклятые враги получают −3% к сопротивлению хаосу.</li>
+      <li><b>Шаги 77–80 — «Расцвет души»</b>: щит начинает восстанавливаться ещё быстрее.</li>
+      <li><b>Шаг 81 — «Освящённая корона»</b>: +70% ЭЩ со шлема.</li>
     </ul>
-    <p>После 30-го шага порядок можно менять под то, что падает. Здесь показано всё основное дерево: колесо — зум, перетаскивание — сдвиг, поиск — по узлам этапа.</p>`;
+    <p>После 40-го шага порядок можно менять под то, что падает. Здесь показано всё основное дерево: колесо — зум, перетаскивание — сдвиг, поиск — по узлам этапа.</p>`;
 }
 function updateLegend(){
   const present = new Set();
@@ -295,7 +286,7 @@ function updateLegend(){
   for (const n of N) {
     if (!n['_l' + level]) continue;
     present.add(n.asc ? 'asc' : n.t);
-    if (isDone(n) && (n.al || n.st != null)) anyDone = true;
+    if (isDone(n)) anyDone = true;
     if (isPlanNow(n)) anyPlan = true;
     if (lichPlan(n)) anyLich = true;
   }
@@ -321,11 +312,11 @@ window.addEventListener('resize', resize);
 
 // ---------- подписи ----------
 function labelAllowed(n, s, lv){
-  if (n.t === 'cs') return !(lv === 5 && s < 0.075);
+  if (n.t === 'cs') return !(lv === 4 && s < 0.075);
   if (n.t === 'as') return true;
   const notable = n.t === 'n' || n.t === 'k' || n.t === 'an' || n.t === 'o';
   const marker = hasMarker(n);
-  if (lv <= 2) return notable || (n.t === 'm' && s >= 0.22);
+  if (lv === 1) return notable || (n.t === 'm' && s >= 0.22);
   if (lv === 3) return (notable && (s >= 0.08 || marker)) || (n.t === 'm' && s >= 0.35);
   return (notable && (s >= 0.07 || marker)) || (n.t === 'm' && s >= 0.35);
 }
@@ -422,7 +413,6 @@ function render(){
     else if (n === hovered) pri = 1;
     else if (matchLabels && matches.includes(n)) pri = 2;
     else if ((isPlanNow(n) || lichPlan(n)) && notable) pri = 3;
-    else if (isDone(n) && n.al && notable) pri = 4;
     else if (isDone(n) && notable) pri = 4;
     else if (n.t === 'k' || big) pri = 5;
     else if (notable) pri = 6;
@@ -508,7 +498,7 @@ function render(){
   }
 
   // --- обзор всего дерева: короткие подписи стартов классов вокруг центра ---
-  if (level === 5 && s < 0.075) {
+  if (level === 4 && s < 0.075) {
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     ctx.font = '600 11px "Segoe UI", Roboto, sans-serif';
     for (const n of N) {
@@ -540,7 +530,7 @@ function fitLevel(){
   let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9, any = false;
   for (const n of N) {
     if (!n._v) continue;
-    if (level >= 4 && !hasMarker(n)) continue;   // на продвинутых этапах центрируемся на маршруте
+    if ((level === 2 || level === 4) && !hasMarker(n)) continue;   // на больших этапах центрируемся на маршруте
     any = true;
     if (n.x < minx) minx = n.x; if (n.x > maxx) maxx = n.x;
     if (n.y < miny) miny = n.y; if (n.y > maxy) maxy = n.y;
@@ -557,9 +547,9 @@ function fitLevel(){
   const a = layout();
   const availW = Math.max(200, W - a.l - a.r), availH = Math.max(200, H - a.t - a.b);
   let m = Math.max(160, Math.min(500, (maxx - minx + maxy - miny) * 0.03));
+  if (level === 2) m = 700;
   if (level === 3) m = 950;
-  if (level === 4) m = 700;
-  if (level === 5) m = 900;
+  if (level === 4) m = 900;
   const bw = maxx - minx + m * 2, bh = maxy - miny + m * 2;
   const s = clamp(Math.min(availW / bw, availH / bh), 0.012, 4);
   const vc = viewCenter();
@@ -624,10 +614,10 @@ function statsHTML(n){
   return '';
 }
 function planLine(n){
-  if (n.al) return `<div class="plan-line ok">Уже взято — снимок 15 декабря</div>`;
   if (n.st != null) {
-    const now = isPlanNow(n);
-    return `<div class="plan-line${now ? '' : ' ok'}">${now ? 'Брать на этом этапе' : 'Этап пройден'} · шаг ${n.step} плана · «${STAGE_NAME[n.st]}»</div>`;
+    if (n.st === level) return `<div class="plan-line">Шаг ${n.step} плана · этап «${STAGE_NAME[n.st]}» — брать на этом этапе</div>`;
+    if (n.st < level) return `<div class="plan-line ok">Пройдено раньше · шаг ${n.step} плана · этап «${STAGE_NAME[n.st]}»</div>`;
+    return `<div class="plan-line dim2">Шаг ${n.step} плана · этап «${STAGE_NAME[n.st]}»</div>`;
   }
   if (n.p) return `<div class="plan-line ok">План Лича: шаг ${n.p} из 3</div>`;
   return '';
@@ -745,7 +735,8 @@ function runSearch(){
       const sn = secondName(n);
       if (sn) sub.push(sn);
       if (n.step) sub.push('шаг ' + n.step);
-      if (n.al) sub.push('уже взято');
+      if (isDone(n)) sub.push('пройдено');
+      else if (n.st != null && n.st > level) sub.push('этап «' + STAGE_NAME[n.st] + '»');
       return `<div class="res" data-i="${i}"><div class="rn">${esc(primaryName(n))}</div><div class="rt">${esc(sub.join(' · '))}</div></div>`;
     }).join('');
     resultsEl.classList.remove('hidden');
@@ -797,7 +788,7 @@ window.addEventListener('keydown', e => {
   else if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') { fitLevel(); }
   else if (e.key === '+' || e.key === '=') { zoomCenter(1.4); }
   else if (e.key === '-' || e.key === '_') { zoomCenter(1 / 1.4); }
-  else if (e.key >= '1' && e.key <= '5') { setLevel(+e.key); }
+  else if (e.key >= '1' && e.key <= '4') { setLevel(+e.key); }
 });
 
 // ---------- старт ----------
