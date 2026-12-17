@@ -2,13 +2,13 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Дерево пассивок Ведьмы — Path of Exile 2</title>
+<title>План прокачки Ведьмы — Path of Exile 2</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 :root{
   --bg:#080b11; --panel:rgba(13,18,28,.93); --line:#243044; --line2:#33435c;
   --fg:#dbe4f2; --fg2:#93a3ba; --fg3:#6a7a92; --gold:#e0b85c;
-  --accent:#6ea8ff; --accent2:#ffd84a; --green:#6ef0a6;
+  --accent:#6ea8ff; --yellow:#ffd84a; --green:#6ef0a6;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
@@ -17,10 +17,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
 #cv.drag{cursor:grabbing}
 .panel{position:fixed;background:var(--panel);border:1px solid var(--line);
   border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
-#top{left:14px;top:14px;width:340px;max-height:calc(100vh - 28px);overflow:auto;
+#top{left:14px;top:14px;width:356px;max-height:calc(100vh - 28px);display:flex;flex-direction:column;
   padding:12px 14px 12px;z-index:5}
-#top h1{margin:0 0 8px;font-size:15px;font-weight:700;letter-spacing:.2px;color:#f0e6cf}
+#top h1{margin:0 0 2px;font-size:15px;font-weight:700;letter-spacing:.2px;color:#f0e6cf}
 #top h1 .ver{font-weight:500;font-size:11px;color:var(--fg3);margin-left:6px}
+#who{font-size:11.5px;color:var(--fg3);margin-bottom:8px}
 .levels{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .lv{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:8px;border:1px solid var(--line2);
   background:#0f1727;color:var(--fg2);cursor:pointer;text-align:left;font-family:inherit;min-width:0}
@@ -34,11 +35,15 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
 .lv.on b{background:#c9a24e;color:#1b1405;border-color:#e6c77a;font-weight:700}
 .lv.on strong{color:#ffe7a3}
 .lv.on em{color:#c7b07a}
-#intro{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.45;color:#c3d0e2}
+.lv.wide{grid-column:1 / -1}
+#intro{margin-top:9px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;line-height:1.4;color:#c3d0e2;
+  flex:0 1 auto;min-height:60px;overflow:auto}
 #intro p{margin:0 0 6px}
-#intro ul{margin:2px 0 6px;padding:0 0 0 16px}
-#intro li{margin:0 0 3px}
+#intro ul,#intro ol{margin:2px 0 6px;padding:0 0 0 17px}
+#intro li{margin:0 0 4px}
 #intro b{color:#eef3fa;font-weight:600}
+#intro .g{color:#8ff0c4}
+#intro .y{color:#ffe27a}
 #intro .dim{color:var(--fg3);font-size:11.5px}
 #intro .src{color:var(--fg3);font-size:11px;margin:6px 0 0}
 .searchrow{display:flex;gap:8px;align-items:center;margin-top:9px}
@@ -72,7 +77,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
 .badge.not{border-color:#8f7536;color:#e9cf8f;background:#1f1a0f}
 .name{font-size:18px;font-weight:700;color:#f3e9d2;line-height:1.25;margin:0 24px 2px 0}
 .name-en{font-size:12px;color:var(--fg3);margin-bottom:10px}
-.name-en.plan{color:var(--green);margin-bottom:8px}
+.alias{font-size:12px;color:#e6cf9a;margin:-6px 0 10px;font-style:italic}
+.plan-line{font-size:12px;font-weight:600;margin:0 0 8px;line-height:1.3;color:var(--yellow)}
+.plan-line.ok{color:var(--green)}
 .slist{margin:0 0 10px;padding:0;list-style:none}
 .slist li{position:relative;padding:4px 0 4px 12px;font-size:13px;line-height:1.4;color:#cfe0f5;border-left:2px solid #3a4c68;margin-bottom:3px}
 .slist li.bul{padding-left:22px;border-left-color:transparent}
@@ -84,12 +91,18 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
 #tip.show{display:block}
 #tip .name{font-size:15px;margin-right:0}
 #tip .name-en{font-size:11px;margin-bottom:6px}
+#tip .alias{margin:-4px 0 6px;font-size:11px}
+#tip .plan-line{font-size:11.5px;margin-bottom:6px}
 #tip .slist li{font-size:12px;padding-top:3px;padding-bottom:3px}
 #tip .badge{margin-bottom:6px}
-#legend{left:14px;bottom:14px;padding:8px 12px;display:flex;gap:6px 14px;flex-wrap:wrap;max-width:calc(100vw - 28px);z-index:4;font-size:11.5px;color:var(--fg2);align-items:center}
+#legend{left:384px;bottom:14px;padding:8px 12px;display:flex;gap:6px 14px;flex-wrap:wrap;max-width:calc(100vw - 398px);z-index:4;font-size:11.5px;color:var(--fg2);align-items:center}
 #legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 #legend span[hidden]{display:none}
-#legend i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid #888;flex:none}
+#legend i.dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid #888;flex:none}
+#legend i.lg{display:inline-flex;width:15px;height:15px;border-radius:50%;align-items:center;justify-content:center;
+  font-size:9.5px;font-weight:700;font-style:normal;border:1.5px solid;flex:none}
+#legend i.lg-ok{color:#6ef0a6;border-color:#6ef0a6;background:#173d2a}
+#legend i.lg-plan{color:#ffd84a;border-color:#ffd84a;background:#3d3210}
 #legend .lx{color:var(--fg3)}
 @media (max-width:760px){
   #top{width:calc(100vw - 28px);max-height:52vh}
@@ -102,21 +115,23 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
 <canvas id="cv"></canvas>
 
 <div class="panel" id="top">
-  <h1>Дерево пассивок Ведьмы <span class="ver">PoE2 1.0</span></h1>
+  <h1>План прокачки Ведьмы <span class="ver">PoE2 1.0</span></h1>
+  <div id="who">Билд «Похищение сущности + Инфекция» · персонаж «УлыбкаНаша»</div>
   <div class="levels">
-    <button class="lv" data-lv="1"><b>1</b><span><strong>Новичок</strong><em>первые шаги</em></span></button>
-    <button class="lv" data-lv="2"><b>2</b><span><strong>Продвинутый</strong><em>зона Ведьмы</em></span></button>
-    <button class="lv" data-lv="3"><b>3</b><span><strong>Всё дерево</strong><em>общая сеть</em></span></button>
-    <button class="lv" data-lv="4"><b>4</b><span><strong>Вознесение</strong><em>подкласс Ведьмы</em></span></button>
+    <button class="lv" data-lv="1"><b>1</b><span><strong>Сейчас</strong><em>ур. 13 · 11 очков</em></span></button>
+    <button class="lv" data-lv="2"><b>2</b><span><strong>Новичок</strong><em>до ур. 24 · +11</em></span></button>
+    <button class="lv" data-lv="3"><b>3</b><span><strong>Вознесение</strong><em>Лич · Act 2</em></span></button>
+    <button class="lv" data-lv="4"><b>4</b><span><strong>Продвинутый</strong><em>до ур. 43 · +19</em></span></button>
+    <button class="lv wide" data-lv="5"><b>5</b><span><strong>Весь план и всё дерево</strong><em>до ур. ~83 · +40 очков</em></span></button>
   </div>
   <div id="intro"></div>
   <div class="searchrow">
-    <input id="q" type="search" placeholder="Поиск по узлам уровня…" autocomplete="off" spellcheck="false">
+    <input id="q" type="search" placeholder="Поиск по узлам этапа…" autocomplete="off" spellcheck="false">
     <span id="qcount"></span>
   </div>
   <div id="results" class="hidden"></div>
   <div class="row">
-    <button class="btn" id="btnFit" title="Показать весь уровень (F)">Показать всё</button>
+    <button class="btn" id="btnFit" title="Показать этап целиком (F)">Показать всё</button>
     <button class="btn" id="btnIn" title="Приблизить (+)">+</button>
     <button class="btn" id="btnOut" title="Отдалить (−)">−</button>
     <button class="btn" id="btnLang" title="Язык названий">RU</button>
@@ -131,14 +146,17 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
 <div id="tip"></div>
 
 <div class="panel" id="legend">
-  <span data-k="s"><i style="background:#131a26;border-color:#3d4a61"></i>малое</span>
-  <span data-k="a"><i style="background:#1a2333;border-color:#647896"></i>характеристика</span>
-  <span data-k="n"><i style="background:#1c2333;border-color:#d9b25f"></i>нотейбл</span>
-  <span data-k="k"><i style="background:#3a2a12;border-color:#f2a24a"></i>кистоун</span>
-  <span data-k="j"><i style="background:#103026;border-color:#5fe0a0"></i>самоцвет</span>
-  <span data-k="m"><i style="background:#251a3a;border-color:#b489f5"></i>мастерство</span>
-  <span data-k="asc"><i style="background:#241c3d;border-color:#c39cf5"></i>вознесение</span>
-  <span data-k="cs"><i style="background:#3b2f14;border-color:#f2d488"></i>старт класса</span>
+  <span data-k="done"><i class="lg lg-ok">✓</i>взято</span>
+  <span data-k="plan"><i class="lg lg-plan">1</i>следующие очки по порядку</span>
+  <span data-k="lich"><i class="lg lg-ok">1</i>план Лича</span>
+  <span data-k="s"><i class="dot" style="background:#131a26;border-color:#3d4a61"></i>малое</span>
+  <span data-k="a"><i class="dot" style="background:#1a2333;border-color:#647896"></i>характеристика</span>
+  <span data-k="n"><i class="dot" style="background:#1c2333;border-color:#d9b25f"></i>нотейбл</span>
+  <span data-k="k"><i class="dot" style="background:#3a2a12;border-color:#f2a24a"></i>кистоун</span>
+  <span data-k="j"><i class="dot" style="background:#103026;border-color:#5fe0a0"></i>самоцвет</span>
+  <span data-k="m"><i class="dot" style="background:#251a3a;border-color:#b489f5"></i>мастерство</span>
+  <span data-k="asc"><i class="dot" style="background:#241c3d;border-color:#c39cf5"></i>вознесение</span>
+  <span data-k="cs"><i class="dot" style="background:#3b2f14;border-color:#f2d488"></i>старт класса</span>
   <span class="lx">колесо — зум · перетаскивание — сдвиг · клик — подробности · / — поиск</span>
 </div>
 
@@ -167,6 +185,7 @@ const TYPE = {
 const LABEL_FONT = '600 12px "Segoe UI", Roboto, sans-serif';
 const LABEL_FONT_SM = '600 11px "Segoe UI", Roboto, sans-serif';
 const BIG_FONT = '700 13px "Segoe UI", Roboto, sans-serif';
+const STAGE_NAME = {2: 'Новичок', 4: 'Продвинутый', 5: 'Весь план'};
 
 for (const n of N) {
   n.asc = !!n.a;
@@ -175,12 +194,13 @@ for (const n of N) {
 }
 
 function inLevel(n, lv) {
-  if (lv === 4) return n.asc;
+  if (lv === 3) return n.asc;
   if (n.asc) return false;
-  if (lv === 3) return true;
-  return n.d != null && n.d <= (lv === 1 ? D1 : D2);
+  if (lv === 4 || lv === 5) return true;
+  if (lv === 1) return n.d != null && n.d <= D1;
+  return n.d != null && n.d <= D2;
 }
-for (let lv = 1; lv <= 4; lv++) for (const n of N) n['_l' + lv] = inLevel(n, lv);
+for (let lv = 1; lv <= 5; lv++) for (const n of N) n['_l' + lv] = inLevel(n, lv);
 
 // ---------- состояние ----------
 const cv = document.getElementById('cv');
@@ -189,6 +209,7 @@ let W = 0, H = 0, dpr = 1;
 let cam = {x: 0, y: 0, s: 0.04};
 let level = 1, lang = 'ru';
 let hovered = null, selected = null, matches = [], matchPos = -1;
+let fitNodes = [];
 
 const $ = id => document.getElementById(id);
 const qEl = $('q'), qCount = $('qcount'), resultsEl = $('results'), tip = $('tip');
@@ -198,9 +219,13 @@ const introEl = $('intro'), btnLang = $('btnLang');
 function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
 function primaryName(n){ return lang === 'ru' ? (n.ru || n.en) : (n.en || n.ru); }
 function secondName(n){ const p = primaryName(n); const o = lang === 'ru' ? n.en : n.ru; return (o && o !== p) ? o : ''; }
+function isDone(n){ return !!n.al || (n.st != null && n.st < level); }
+function isPlanNow(n){ return n.st != null && (n.st === level || (level === 1 && n.st === 2)); }
+function lichPlan(n){ return level === 3 && !!n.p; }
+function hasMarker(n){ return isDone(n) || isPlanNow(n) || lichPlan(n); }
 
 function layout(){
-  if (W > 760) return {l: 366, r: 14, t: 14, b: 62};
+  if (W > 760) return {l: 380, r: 14, t: 14, b: 62};
   return {l: 12, r: 12, t: 12, b: 12};
 }
 function viewCenter(){
@@ -208,62 +233,80 @@ function viewCenter(){
   return {x: a.l + (W - a.l - a.r) / 2, y: a.t + (H - a.t - a.b) / 2};
 }
 
-// ---------- вступление для каждого уровня ----------
-const L1_LIST = N.filter(n => (n.t === 's' || n.t === 'a' || n.t === 'n' || n.t === 'k' || n.t === 'm') && n._l1 && !n.asc);
-const L2_LIST = N.filter(n => (n.t === 's' || n.t === 'a' || n.t === 'n' || n.t === 'k' || n.t === 'm') && n._l2 && !n.asc);
-const MAIN_N = N.filter(n => !n.asc).length;
-const ASC_N = N.filter(n => n.asc).length;
-
-const HINTS = {
-  s: '<b>мелкие точки</b> — малые узлы: скромные прибавки к урону и защите',
-  a: '<b>серо-синие точки</b> — характеристики: +5 к любому атрибуту (сила, ловкость или интеллект)',
-  n: '<b>жёлтые круги</b> — нотейблы: важные бонусы, ради них идут вглубь',
-  k: '<b>крупные оранжевые круги</b> — кистоуны: меняют правила игры',
-  m: '<b>фиолетовые</b> — мастерство: особые узлы, разберём их позже'
-};
-function presentList(list){
-  const have = new Set(list.map(n => n.t));
-  return ['s', 'a', 'n', 'k', 'm'].filter(t => have.has(t)).map(t => `<li>${HINTS[t]}</li>`).join('');
-}
-
+// ---------- вступления этапов ----------
 function introHTML(lv){
   if (lv === 1) return `
-    <p><b>Ты — Ведьма.</b> Дерево начинается в центре: каждое очко умения открывает один соседний узел.</p>
-    <p>Здесь только <b>${N.filter(n => n._l1).length} узлов</b> в ${D1} шагах от старта — самое начало, без лишнего.</p>
-    <ul>${presentList(L1_LIST)}</ul>
-    <p>Наведи на узел или нажми на него — увидишь, что он даёт. Колесо мыши приближает.</p>
-    <p class="src">Названия — из русского клиента, тексты эффектов — английские (оригинал игры).</p>`;
+    <p><b>Персонаж:</b> «УлыбкаНаша», Ведьма, 13 уровень, Act 1. Вложено 11 узлов, свободных очков 0 (снимок 15 декабря).</p>
+    <p><b>Уже взято</b> (зелёные галочки):</p>
+    <ul>
+      <li><b>Урон, 5 очков:</b> 4 малых «Урон от чар и приспешников» (10/10/8/8%) и нотейбл <b>«Необузданная мощь»</b> (в игре — «Массовое разрушение»): урон от чар, +10 Инт.</li>
+      <li><b>Щит, 5 очков:</b> 2 × «+10 к ЭЩ», 2 × «+15% к ЭЩ» и нотейбл <b>«Чистая энергия»</b> (+30% ЭЩ, +10 Инт).</li>
+      <li><b>«Скорость сотворения чар»</b> (+3%) — шаг к «Привычным знакам».</li>
+    </ul>
+    <p>Для билда «Похищение сущности + Инфекция» это правильный старт. Скиллы: Инфекция 5, Похищение сущности 5, Костяная клетка 4.</p>
+    <p><span class="y"><b>Жёлтые цифры</b></span> — следующие очки: шаг 1 «Привычные знаки» (1 очко), шаги 2–3 «Подавляющий щит» (2 очка).</p>
+    <p class="src">База 1.0.0.2 и русский клиент; если цифры в игре отличаются — верь игре.</p>`;
   if (lv === 2) return `
-    <p><b>Продвинутый.</b> Стартовая зона Ведьмы: <b>${N.filter(n => n._l2).length} узлов</b> в ${D2} шагах от старта.</p>
-    <p>Уже видно, куда растут ветки: урон от чар, энергетический щит, хаос, приспешники. Кроме «Необузданной мощи» и «Чистой энергии» появились новые нотейблы: «Привычные знаки», «Открытый разум», «Подавляющий щит», «Скорая перезарядка».</p>
-    <ul>${presentList(L2_LIST)}</ul>
-    <p>Приближай колесом мыши: подписи появляются, когда узлы рядом.</p>`;
+    <p><b>Новичок: следующие 11 очков</b> (примерно до 24 уровня). <span class="g">Зелёное</span> — уже взято, <span class="y">жёлтые цифры</span> — порядок, в котором тратить новые очки. Одно очко за уровень плюс награды за квесты.</p>
+    <ol>
+      <li><b>Шаг 1 — «Привычные знаки»</b> (+8% скорости сотворения): один шаг от взятой «Скорости сотворения чар». Бери, как только появится очко.</li>
+      <li><b>Шаги 2–3 — «Подавляющий щит»</b> (+28% ЭЩ, 12% ЭЩ идёт в порог оглушения): от «Чистой энергии» вниз-вправо через «Порог оглушения…».</li>
+      <li><b>Шаги 4–11 — «Впасть в безумие»</b> (+29% урона хаоса, +20% броня/уклонение/ЭЩ): 3 «Характеристики», 4 «Урона хаосом» и нотейбл. Это главный урон билда — копи на него.</li>
+    </ol>
+    <p>Итого к ~24 уровню: 22 очка. Не хватает Интеллекта под камень или маны — «Характеристику» по пути можно взять раньше.</p>`;
   if (lv === 3) return `
-    <p><b>Всё дерево.</b> Основная сеть целиком: <b>${MAIN_N}</b> узлов. Она общая для всех классов — Ведьма просто стартует в центре.</p>
-    <p><b>Кистоуны</b> (крупные оранжевые) меняют правила и часто имеют цену. Например, «Разум превыше материи»: весь урон сначала тратит ману, а не здоровье.</p>
-    <p><b>Нотейблы</b> — жёлтые круги, <b>мастерства</b> — фиолетовые, <b>слоты самоцветов</b> — зелёные ромбы.</p>
-    <p>Вознесения Ведьмы вынесены на следующий уровень.</p>`;
-  return `
-    <p><b>Вознесение — это подкласс.</b> Его выбирают один раз в Act 2, после Испытания Сехем. Оно даёт отдельную маленькую ветку из 8 очков.</p>
+    <p><b>Вознесение — это подкласс.</b> Его выбирают один раз в Act 2, после Испытания Сехем (примерно 25 уровень). Оно даёт отдельную маленькую ветку из 8 очков.</p>
     <p>У Ведьмы три варианта:</p>
     <ul>
       <li><b>Инферналист</b> — огонь и демоны. «Ты ищешь силы любой ценой…»</li>
       <li><b>Маг крови</b> — сила через кровь и жизнь. «В поисках силы ты отправился внутрь себя».</li>
       <li><b>Лич</b> — смерть и хаос. «Смерть — твоя вотчина, плоть — лишь материал, который нужно подчинить».</li>
     </ul>
-    <p>Твой план — <b>Лич</b>: зелёные цифры на карте — «Мистическое усиление» → «Бездушная форма» → «Вечная жизнь».</p>
+    <p><b>Твой выбор — Лич.</b> Зелёные цифры на карте: 1 «Мистическое усиление» → 2 «Бездушная форма» → 3 «Вечная жизнь». Остальные 5 очков ветки доберёшь по ходу Act 2–3.</p>
     <p class="dim">В данных игры есть ещё «Лич Бездны», но отдельной ветки в экспорте у него нет.</p>
-    <p>Приблизь колесом, чтобы прочитать остальные узлы ветки (всего ${ASC_N} узлов).</p>`;
+    <p>Приблизь колесом, чтобы прочитать остальные узлы (всего 60 узлов трёх веток).</p>`;
+  if (lv === 4) return `
+    <p><b>Продвинутый: следующие 19 очков</b> (примерно до 43 уровня). <span class="g">Зелёные галочки</span> — то, что уже будет взято (сейчас + «Новичок»). <span class="y">Жёлтые цифры</span> продолжают нумерацию: шаги 12–30.</p>
+    <ul>
+      <li><b>Шаги 12–13 — «Скорая перезарядка»</b>: +12% к скорости и старту восстановления ЭЩ.</li>
+      <li><b>Шаги 14–15 — «Благословение маны»</b>: +20 маны и +20% к её регену.</li>
+      <li><b>Шаги 16–20 — «Слияние»</b>: +40% к максимуму ЭЩ ценой −10% маны.</li>
+      <li><b>Шаги 21–25 — «Неизбывный ужас»</b>: +29% урона хаоса и +15% длительности — сильнее и Инфекция, и Похищение сущности.</li>
+      <li><b>Шаги 26–30 — «Могучее заклинание»</b>: +30% урона от чар, −5% скорости сотворения.</li>
+    </ul>
+    <p>К ~43 уровню будет 41 очко. Это середина кампании: щит, мана, урон хаоса и урон от чар.</p>`;
+  return `
+    <p><b>Весь план целиком: ещё 40 очков</b> (шаги 31–70, ориентировочно до ~83 уровня). <span class="g">Зелёное</span> — весь пройденный путь, <span class="y">жёлтые цифры</span> — что брать дальше.</p>
+    <ul>
+      <li><b>Шаги 31–35 — «Зона контроля»</b>: проклятия шире и сильнее, проклятые враги замедляются.</li>
+      <li><b>Шаги 36–41 — «Впасть в одержимость»</b>: +10% скорости сотворения и +13% к сопротивлению хаосу.</li>
+      <li><b>Шаги 42–49 — «Шёпот рока»</b> (кистоун): можно повесить второе проклятие — Отчаяние и Путы времени вместе.</li>
+      <li><b>Шаги 50–55 — «Вливание сущности»</b>: +12% к старту регена ЭЩ и +12 Инт.</li>
+      <li><b>Шаги 56–61 — «Крепкий барьер»</b>: +40% ЭЩ, но 5% урона проходит мимо щита.</li>
+      <li><b>Шаги 62–65 — «Пустота»</b>: +29% хаоса, проклятые враги получают −3% к сопротивлению хаосу.</li>
+      <li><b>Шаги 66–69 — «Расцвет души»</b>: щит начинает восстанавливаться ещё быстрее.</li>
+      <li><b>Шаг 70 — «Освящённая корона»</b>: +70% ЭЩ со шлема.</li>
+    </ul>
+    <p>После 30-го шага порядок можно менять под то, что падает. Здесь показано всё основное дерево: колесо — зум, перетаскивание — сдвиг, поиск — по узлам этапа.</p>`;
 }
 function updateLegend(){
   const present = new Set();
+  let anyDone = false, anyPlan = false, anyLich = false;
   for (const n of N) {
     if (!n['_l' + level]) continue;
-    const k = n.asc ? 'asc' : n.t;
-    present.add(k);
+    present.add(n.asc ? 'asc' : n.t);
+    if (isDone(n) && (n.al || n.st != null)) anyDone = true;
+    if (isPlanNow(n)) anyPlan = true;
+    if (lichPlan(n)) anyLich = true;
   }
   document.querySelectorAll('#legend span[data-k]').forEach(el => {
-    el.hidden = !present.has(el.dataset.k);
+    const k = el.dataset.k;
+    let show;
+    if (k === 'done') show = level !== 3;
+    else if (k === 'plan') show = anyPlan;
+    else if (k === 'lich') show = anyLich;
+    else show = present.has(k);
+    el.hidden = !show;
   });
 }
 
@@ -276,18 +319,26 @@ function resize(){
 }
 window.addEventListener('resize', resize);
 
-// ---------- отрисовка ----------
-function labelAllowed(n, T, s, lv){
-  if (lv <= 2) return n.t === 'cs' || n.t === 'as' || n.t === 'n' || n.t === 'k' || n.t === 'm' || n.t === 'an' || n.t === 'o';
-  if (lv === 4) {
-    if (n.t === 'as' || n.t === 'an' || n.t === 'o') return true;
-    if (n.t === 'm') return s >= 0.3;
-    return false;
-  }
-  const need = {n: 0.26, k: 0.07, m: 0.5, cs: 0.075};
-  return (n.t in need) && s >= need[n.t];
+// ---------- подписи ----------
+function labelAllowed(n, s, lv){
+  if (n.t === 'cs') return !(lv === 5 && s < 0.075);
+  if (n.t === 'as') return true;
+  const notable = n.t === 'n' || n.t === 'k' || n.t === 'an' || n.t === 'o';
+  const marker = hasMarker(n);
+  if (lv <= 2) return notable || (n.t === 'm' && s >= 0.22);
+  if (lv === 3) return (notable && (s >= 0.08 || marker)) || (n.t === 'm' && s >= 0.35);
+  return (notable && (s >= 0.07 || marker)) || (n.t === 'm' && s >= 0.35);
 }
 
+function badgeInfo(n){
+  const done = isDone(n), plan = !done && isPlanNow(n), lich = !done && !plan && lichPlan(n);
+  if (!done && !plan && !lich) return null;
+  const num = lich ? String(n.p) : (plan ? String(n.step) : '');
+  const off = Math.max(n._r || 2, 6) * 0.85 + 2;
+  return {done, plan, lich, num, bx: n._x + off, by: n._y - off, br: num.length > 1 ? 9.5 : 8};
+}
+
+// ---------- отрисовка ----------
 function render(){
   if (!W) return;
   const s = cam.s, hw = W / 2, hh = H / 2;
@@ -352,7 +403,7 @@ function render(){
     }
   }
 
-  // --- подписи (с проверкой на пересечение: что не влезло — появится при приближении) ---
+  // --- подписи (с проверкой на пересечение) ---
   ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   ctx.lineJoin = 'round';
   for (const n of N) n._lab = false;
@@ -361,22 +412,30 @@ function render(){
   for (const n of N) {
     if (n._x == null) continue;
     const T = TYPE[n.t] || TYPE.s;
-    if (!labelAllowed(n, T, s, level)) continue;
+    if (!labelAllowed(n, s, level)) continue;
     if (n._x < -140 || n._x > W + 140 || n._y < -30 || n._y > H + 30) continue;
     const big = (n.t === 'cs' || n.t === 'as');
     const font = big ? BIG_FONT : (n.t === 'm' ? LABEL_FONT_SM : LABEL_FONT);
+    const notable = n.t === 'n' || n.t === 'k' || n.t === 'an' || n.t === 'o' || n.t === 'm';
     let pri = 7;
     if (n === selected) pri = 0;
     else if (n === hovered) pri = 1;
     else if (matchLabels && matches.includes(n)) pri = 2;
-    else if (n.p) pri = 3;
-    else if (n.t === 'k') pri = 4;
-    else if (big) pri = 5;
-    else if (n.t === 'n' || n.t === 'an' || n.t === 'o') pri = 6;
+    else if ((isPlanNow(n) || lichPlan(n)) && notable) pri = 3;
+    else if (isDone(n) && n.al && notable) pri = 4;
+    else if (isDone(n) && notable) pri = 4;
+    else if (n.t === 'k' || big) pri = 5;
+    else if (notable) pri = 6;
     cand.push({n, T, font, big, pri});
   }
   cand.sort((a, b) => a.pri - b.pri || a.n._y - b.n._y || a.n._x - b.n._x);
   const boxes = [];
+  // места под значки-бейджи плана и взятых узлов — подписи их не перекрывают
+  for (const n of N) {
+    if (n._x == null) continue;
+    const b = badgeInfo(n);
+    if (b) boxes.push([b.bx - b.br - 2, b.by - b.br - 2, b.bx + b.br + 2, b.by + b.br + 2]);
+  }
   for (const c of cand) {
     const n = c.n;
     const text = primaryName(n);
@@ -390,9 +449,13 @@ function render(){
     for (const b of boxes) { if (x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]) { hit = true; break; } }
     if (hit && c.pri > 1) continue;
     boxes.push([x0, y0, x1, y1]);
+    const notable = n.t === 'n' || n.t === 'k' || n.t === 'an' || n.t === 'o' || n.t === 'm';
+    let color = c.T.lc;
+    if (notable && (isPlanNow(n) || lichPlan(n))) color = '#ffe27a';
+    else if (notable && isDone(n)) color = '#9ff0c0';
     ctx.lineWidth = 3.6; ctx.strokeStyle = 'rgba(8,11,17,.92)';
     ctx.strokeText(text, n._x, ty);
-    ctx.fillStyle = c.T.lc;
+    ctx.fillStyle = color;
     ctx.fillText(text, n._x, ty);
     n._lab = true;
   }
@@ -407,28 +470,35 @@ function render(){
     }
   }
 
-  // --- план Лича на уровне вознесения ---
-  if (level === 4) {
-    for (const n of N) {
-      if (!n._v || !n.p || n._x == null) continue;
-      ctx.beginPath(); ctx.arc(n._x, n._y, n._r + 6, 0, TAU);
-      ctx.lineWidth = 2.6; ctx.strokeStyle = '#6ef0a6'; ctx.stroke();
-      const bx = n._x + n._r * 0.85, by = n._y - n._r * 0.85;
-      ctx.beginPath(); ctx.arc(bx, by, 8.5, 0, TAU);
-      ctx.fillStyle = '#173d2a'; ctx.fill();
-      ctx.lineWidth = 1.5; ctx.strokeStyle = '#6ef0a6'; ctx.stroke();
-      ctx.fillStyle = '#eafff2';
+  // --- маркеры плана: взятые и следующие узлы ---
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const n of N) {
+    if (!n._v || n._x == null) continue;
+    const b = badgeInfo(n);
+    if (!b) continue;
+    ctx.beginPath(); ctx.arc(n._x, n._y, n._r + 5, 0, TAU);
+    ctx.lineWidth = 2.3;
+    ctx.strokeStyle = b.plan ? '#ffd84a' : '#6ef0a6';
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(b.bx, b.by, b.br, 0, TAU);
+    ctx.fillStyle = b.plan ? '#3d3210' : '#173d2a'; ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = b.plan ? '#ffd84a' : '#6ef0a6'; ctx.stroke();
+    if (b.plan || b.lich) {
+      ctx.fillStyle = b.plan ? '#fff3c4' : '#eafff2';
       ctx.font = '700 11px "Segoe UI", Roboto, sans-serif';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(String(n.p), bx, by + 0.5);
-      ctx.textBaseline = 'top';
+      ctx.fillText(b.num, b.bx, b.by + 0.5);
+    } else {
+      ctx.fillStyle = '#6ef0a6';
+      ctx.font = '700 10px "Segoe UI Symbol", "Segoe UI", sans-serif';
+      ctx.fillText('✓', b.bx, b.by + 0.5);
     }
   }
+  ctx.textBaseline = 'top';
 
   // --- выбранный / наведённый ---
   if (selected && selected._x != null) {
-    ctx.beginPath(); ctx.arc(selected._x, selected._y, selected._r + 6, 0, TAU);
-    ctx.lineWidth = 2.4; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(selected._x, selected._y, selected._r + 9, 0, TAU);
+    ctx.lineWidth = 2.2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
     if (!selected._lab) drawLabel(selected, '#ffffff');
   }
   if (hovered && hovered._x != null && hovered !== selected) {
@@ -437,8 +507,8 @@ function render(){
     if (!hovered._lab) drawLabel(hovered, '#ffffff');
   }
 
-  // --- на обзоре всего дерева: короткие подписи стартов классов вокруг центра ---
-  if (level === 3 && s < 0.075) {
+  // --- обзор всего дерева: короткие подписи стартов классов вокруг центра ---
+  if (level === 5 && s < 0.075) {
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     ctx.font = '600 11px "Segoe UI", Roboto, sans-serif';
     for (const n of N) {
@@ -470,15 +540,26 @@ function fitLevel(){
   let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9, any = false;
   for (const n of N) {
     if (!n._v) continue;
+    if (level >= 4 && !hasMarker(n)) continue;   // на продвинутых этапах центрируемся на маршруте
     any = true;
     if (n.x < minx) minx = n.x; if (n.x > maxx) maxx = n.x;
     if (n.y < miny) miny = n.y; if (n.y > maxy) maxy = n.y;
   }
+  if (!any) {
+    for (const n of N) {
+      if (!n._v) continue;
+      any = true;
+      if (n.x < minx) minx = n.x; if (n.x > maxx) maxx = n.x;
+      if (n.y < miny) miny = n.y; if (n.y > maxy) maxy = n.y;
+    }
+  }
   if (!any) return;
   const a = layout();
   const availW = Math.max(200, W - a.l - a.r), availH = Math.max(200, H - a.t - a.b);
-  // запас по краям: на уровне вознесений подписи шире самих кластеров
-  const m = level === 4 ? 950 : Math.max(160, Math.min(500, (maxx - minx + maxy - miny) * 0.03));
+  let m = Math.max(160, Math.min(500, (maxx - minx + maxy - miny) * 0.03));
+  if (level === 3) m = 950;
+  if (level === 4) m = 700;
+  if (level === 5) m = 900;
   const bw = maxx - minx + m * 2, bh = maxy - miny + m * 2;
   const s = clamp(Math.min(availW / bw, availH / bh), 0.012, 4);
   const vc = viewCenter();
@@ -542,6 +623,15 @@ function statsHTML(n){
   if (n.t === 's' || n.t === 'a') return `<ul class="slist"><li>${esc(primaryName(n))}</li></ul>`;
   return '';
 }
+function planLine(n){
+  if (n.al) return `<div class="plan-line ok">Уже взято — снимок 15 декабря</div>`;
+  if (n.st != null) {
+    const now = isPlanNow(n);
+    return `<div class="plan-line${now ? '' : ' ok'}">${now ? 'Брать на этом этапе' : 'Этап пройден'} · шаг ${n.step} плана · «${STAGE_NAME[n.st]}»</div>`;
+  }
+  if (n.p) return `<div class="plan-line ok">План Лича: шаг ${n.p} из 3</div>`;
+  return '';
+}
 function cardHTML(n){
   const p = primaryName(n), s2 = secondName(n);
   let cls = 'badge';
@@ -549,7 +639,8 @@ function cardHTML(n){
   let h = `<div class="${cls}">${esc(typeLabel(n))}</div>`;
   h += `<div class="name">${esc(p)}</div>`;
   if (s2) h += `<div class="name-en">${esc(s2)}</div>`;
-  if (n.p) h += `<div class="name-en plan">План Лича: шаг ${n.p} из 3</div>`;
+  if (n.alias) h += `<div class="alias">${esc(n.alias)}</div>`;
+  h += planLine(n);
   h += statsHTML(n);
   if (n.c && n.t !== 'cs') h += `<div class="name-en">Старт: ${esc(n.c)}</div>`;
   if (n.f) h += `<div class="flav">${esc(n.f)}</div>`;
@@ -578,7 +669,7 @@ function updateInfo(){
   info.classList.add('open');
 }
 
-// ---------- уровни ----------
+// ---------- этапы ----------
 function setLevel(lv){
   level = lv;
   for (const n of N) n._v = n['_l' + lv];
@@ -653,11 +744,13 @@ function runSearch(){
       const sub = [typeLabel(n)];
       const sn = secondName(n);
       if (sn) sub.push(sn);
+      if (n.step) sub.push('шаг ' + n.step);
+      if (n.al) sub.push('уже взято');
       return `<div class="res" data-i="${i}"><div class="rn">${esc(primaryName(n))}</div><div class="rt">${esc(sub.join(' · '))}</div></div>`;
     }).join('');
     resultsEl.classList.remove('hidden');
   } else {
-    resultsEl.innerHTML = '<div class="res"><div class="rt">Ничего не нашлось на этом уровне</div></div>';
+    resultsEl.innerHTML = '<div class="res"><div class="rt">Ничего не нашлось на этом этапе</div></div>';
     resultsEl.classList.remove('hidden');
   }
   render();
@@ -704,7 +797,7 @@ window.addEventListener('keydown', e => {
   else if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') { fitLevel(); }
   else if (e.key === '+' || e.key === '=') { zoomCenter(1.4); }
   else if (e.key === '-' || e.key === '_') { zoomCenter(1 / 1.4); }
-  else if (e.key >= '1' && e.key <= '4') { setLevel(+e.key); }
+  else if (e.key >= '1' && e.key <= '5') { setLevel(+e.key); }
 });
 
 // ---------- старт ----------

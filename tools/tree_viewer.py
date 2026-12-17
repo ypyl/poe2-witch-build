@@ -1,4 +1,4 @@
-"""Собирает автономный HTML-просмотрщик дерева пассивок PoE2 для Ведьмы.
+"""Собирает автономный HTML-план прокачки Ведьмы (PoE2 1.0, билд ED + Инфекция).
 
 Координаты, граф и описания берутся из официального экспорта
 grindinggear/poe2-skilltree-export (data.json), русские названия —
@@ -7,8 +7,14 @@ grindinggear/poe2-skilltree-export (data.json), русские названия 
 В данные попадают:
   * всё основное дерево (оно общее для всех классов);
   * только три ветки вознесений Ведьмы: Инферналист, Маг крови, Лич.
-У каждого основного узла считается расстояние d (в шагах) от старта Ведьмы —
-по нему строятся уровни «Новичок» и «Продвинутый».
+
+Поверх дерева размечен путь персонажа «УлыбкаНаша» (снимок character.md на 15.12):
+  * allocated — что уже взято (11 узлов, уровень 13);
+  * stage 2   — «Новичок»: следующие 11 очков, примерно до 24 уровня;
+  * stage 4   — «Продвинутый»: 19 очков, до ~43 уровня;
+  * stage 5   — «Весь план»: оставшиеся 40 очков, до ~83 уровня;
+  * stage 3   — вознесение «Лич»: Мистическое усиление -> Бездушная форма -> Вечная жизнь.
+Пути считаются по графу дерева (без узлов мастерства) от уже вложенных узлов.
 
     python tools/tree_viewer.py
     python tools/tree_viewer.py --tree data/tree.json --db ../data/poe2.sqlite --out index.html
@@ -28,11 +34,119 @@ TREE_CANDIDATES = [ROOT / "data" / "tree.json", ROOT.parent / ".tmp" / "tree.jso
 DB_CANDIDATES = [ROOT / "data" / "poe2.sqlite", ROOT.parent / "data" / "poe2.sqlite"]
 
 WITCH_START = "54447"
-NOVICE_DEPTH = 5
-ADVANCED_DEPTH = 8
 WITCH_ASC = ("Witch1", "Witch2", "Witch3")
-# план прокачки Лича из character.md: Мистическое усиление -> Бездушная форма -> Вечная жизнь
+
+# Дерево для уровней: 1 — окрестность старта, 2 — маршрут «Новичка».
+DEPTH_NOW = 7
+DEPTH_NOVICE = 11
+
+# Вложено у персонажа «УлыбкаНаша» (character.md, 15.12.2026, 13 уровень):
+# ветка урона 5 очков, ветка щита 5 очков и «Скорость сотворения чар».
+ALLOCATED = [
+    "4739",
+    "18845",
+    "1755",
+    "41965",
+    "51184",
+    "29502",
+    "44871",
+    "30346",
+    "34006",
+    "15408",
+    "2254",
+]
+
+# Порядок шагов плана (посчитан по графу от ALLOCATED, см. docstring).
+STAGE_NOVICE = [
+    "36302",  # Привычные знаки
+    "14666",
+    "9642",  # Подавляющий щит
+    "47555",
+    "53697",
+    "3041",
+    "858",
+    "58387",
+    "52454",
+    "46604",
+    "2138",  # Впасть в безумие
+]
+STAGE_ADVANCED = [
+    "4748",
+    "17973",  # Скорая перезарядка
+    "517",
+    "61027",  # Благословение маны
+    "39037",
+    "11672",
+    "48030",
+    "62436",
+    "3215",  # Слияние
+    "47177",
+    "39987",
+    "18913",
+    "12419",
+    "56063",  # Неизбывный ужас
+    "57710",
+    "53975",
+    "33254",
+    "55104",
+    "19125",  # Могучее заклинание
+]
+STAGE_MASTER = [
+    "8569",
+    "8540",
+    "45230",
+    "28229",
+    "50485",  # Зона контроля
+    "19240",
+    "4847",
+    "6294",
+    "52429",
+    "58930",
+    "14934",  # Впасть в одержимость
+    "8616",
+    "46819",
+    "14543",
+    "5314",
+    "29009",
+    "59362",
+    "62677",
+    "47759",  # Шёпот рока
+    "4456",
+    "34058",
+    "31644",
+    "8349",
+    "56564",
+    "42077",  # Вливание сущности
+    "49512",
+    "15885",
+    "11679",
+    "7424",
+    "36994",
+    "27491",  # Крепкий барьер
+    "12367",
+    "36358",
+    "19112",
+    "3492",  # Пустота
+    "36746",
+    "40691",
+    "25893",
+    "51169",  # Расцвет души
+    "1823",  # Освящённая корона
+]
+# этап -> список узлов в порядке шагов
+STAGES = [(2, STAGE_NOVICE), (4, STAGE_ADVANCED), (5, STAGE_MASTER)]
+
+# План вознесения «Лич»: Мистическое усиление -> Бездушная форма -> Вечная жизнь
 LICH_PLAN = {"58932": 1, "33570": 2, "28431": 3}
+
+# Как узлы называются в игре (в базе перевод отличается)
+ALIASES = {
+    "51184": "В игре — «Массовое разрушение»",
+    "4739": "В игре — «Урон от чар и приспешников»",
+    "18845": "В игре — «Урон от чар и приспешников»",
+    "1755": "В игре — «Урон от чар и приспешников»",
+    "41965": "В игре — «Урон от чар и приспешников»",
+}
 
 TAG_RE = re.compile(r"<[^>]+>")
 LINK_RE = re.compile(r"\[([^\]|]+)\|([^\]]+)\]")
@@ -143,14 +257,12 @@ def main():
                 if i < len(classes) and classes[i]["name"] not in ru_class and ru_start:
                     ru_class[classes[i]["name"]] = ru_start[:1] + ru_start[1:].lower()
 
-    class_ru = {}
-    class_en = {}
+    class_ru, class_en = {}, {}
     for i, cl in enumerate(classes):
         class_ru[i] = ru_class.get(cl["name"], cl["name"])
         class_en[i] = cl["name"]
 
-    asc_ru = {}
-    asc_en = {}
+    asc_ru, asc_en = {}, {}
     for cl in classes:
         for a in cl.get("ascendancies", []):
             aid = a.get("id")
@@ -160,18 +272,17 @@ def main():
     for aid, name in ru_asc.items():
         asc_ru.setdefault(aid, name)
 
-    # какие классы стартуют с узла
-    start_classes = {}
-    start_classes_en = {}
+    start_classes, start_classes_en = {}, {}
     for k, n in tnodes.items():
         if n.get("classStartIndex") is not None:
-            names = [class_ru.get(i, str(i)) for i in n["classStartIndex"]]
-            names_en = [class_en.get(i, str(i)) for i in n["classStartIndex"]]
-            start_classes[k] = " / ".join(dict.fromkeys(names))
-            start_classes_en[k] = " / ".join(dict.fromkeys(names_en))
+            start_classes[k] = " / ".join(
+                dict.fromkeys(class_ru.get(i, str(i)) for i in n["classStartIndex"])
+            )
+            start_classes_en[k] = " / ".join(
+                dict.fromkeys(class_en.get(i, str(i)) for i in n["classStartIndex"])
+            )
 
-    # какие узлы попадают в просмотрщик:
-    # всё основное дерево + только ветки вознесений Ведьмы
+    # что попадает в просмотрщик: всё основное дерево + ветки вознесений Ведьмы
     ids = []
     for k, n in tnodes.items():
         if k == "root" or not n.get("name"):
@@ -199,6 +310,20 @@ def main():
             if nb not in depth:
                 depth[nb] = depth[cur] + 1
                 queue.append(nb)
+
+    allocated = set(ALLOCATED)
+    plan = {}  # id -> (stage, step)
+    step = 0
+    for stage, items in STAGES:
+        for nid in items:
+            step += 1
+            plan[nid] = (stage, step)
+
+    missing = [
+        i for i in list(allocated) + list(plan) + list(LICH_PLAN) if i not in idx
+    ]
+    if missing:
+        raise SystemExit(f"нет узлов в экспорте дерева: {missing}")
 
     nodes = []
     for k in ids:
@@ -237,8 +362,14 @@ def main():
             node["c"] = start_classes[k]
         if k in depth:
             node["d"] = depth[k]
+        if k in allocated:
+            node["al"] = 1
+        if k in plan:
+            node["st"], node["step"] = plan[k]
         if k in LICH_PLAN:
             node["p"] = LICH_PLAN[k]
+        if k in ALIASES:
+            node["alias"] = ALIASES[k]
         flavour = n.get("flavourText")
         if flavour:
             node["f"] = " ".join(flavour) if isinstance(flavour, list) else str(flavour)
@@ -289,8 +420,8 @@ def main():
         "nodes": nodes,
         "edges": edges,
         "witch": idx.get(WITCH_START),
-        "d1": NOVICE_DEPTH,
-        "d2": ADVANCED_DEPTH,
+        "d1": DEPTH_NOW,
+        "d2": DEPTH_NOVICE,
     }
 
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
@@ -306,13 +437,12 @@ def main():
     print(
         f"{args.out}: {len(nodes)} узлов, {len(edges)} связей, {len(out) / 1024:.0f} КБ"
     )
-    print("типы:", dict(sorted(counts.items())))
-    l1 = [n for n in nodes if "d" in n and n["d"] <= NOVICE_DEPTH]
-    l2 = [n for n in nodes if "d" in n and n["d"] <= ADVANCED_DEPTH]
     print(
-        f"уровень 1: {len(l1)} узлов, уровень 2: {len(l2)} узлов, "
-        f"вознесения Ведьмы: {counts['as'] + counts['an'] + counts['asm'] + counts['o']}"
+        f"взято: {len(allocated)}, план: {len(plan)} шагов "
+        f"(новичок {len(STAGE_NOVICE)}, продвинутый {len(STAGE_ADVANCED)}, "
+        f"весь план {len(STAGE_MASTER)}), вознесение: {len(LICH_PLAN)}"
     )
+    print("типы:", dict(sorted(counts.items())))
 
 
 if __name__ == "__main__":
